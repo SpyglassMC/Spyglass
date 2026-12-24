@@ -58,7 +58,7 @@ describe('Service.getHover', () => {
 		return service.getHover(file(children), doc, offset)
 	}
 
-	describe('the multi-hover rewrite', () => {
+	describe('multi-hover', () => {
 		it('joins the hovers of two different namespaces with a separator', (t) => {
 			const hover = getHover(
 				[
@@ -95,6 +95,18 @@ describe('Service.getHover', () => {
 			)
 
 			t.assert.deepEqual(hover?.range, Range.create(10, 20))
+		})
+
+		it('produces a hover for a basic case', (t) => {
+			const hover = getHover(
+				[
+					node('a:one', 0, 10, { hover: 'HOVER-A' }),
+					node('b:two', 20, 30, { hover: 'HOVER-B' }),
+				],
+				5,
+			)
+
+			t.assert.deepEqual(hover?.markdown, 'HOVER-A')
 		})
 
 		it('ignores nodes that do not contain the offset', (t) => {

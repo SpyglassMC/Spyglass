@@ -117,7 +117,7 @@ function checkCompound(node: NbtCompoundNode, ctx: core.CheckerContext): void {
 			const errorCount = ctx.err.errors.length
 			runRegisteredChecker(pair.key, ctx)
 			const keyErrors = ctx.err.errors.splice(errorCount)
-			ctx.err.errors.push(...keyErrors.filter((e) => !isValueOnlyDiagnostic(e.message)))
+			ctx.err.errors.push(...keyErrors.filter((e) => !shouldIgnoreDiagnosticForKeys(e.message)))
 		}
 		if (pair.value) {
 			runRegisteredChecker(pair.value, ctx)
@@ -215,7 +215,7 @@ const negativeRadixNotSupported = (): string =>
 const unquotedStringFirstCharacter = (): string =>
 	localize('nbt.parser.string.unquoted-string-first-character')
 
-function isValueOnlyDiagnostic(message: string): boolean {
+function shouldIgnoreDiagnosticForKeys(message: string): boolean {
 	return message === negativeRadixNotSupported() || message === unquotedStringFirstCharacter()
 }
 

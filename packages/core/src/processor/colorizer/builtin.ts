@@ -1,21 +1,21 @@
-import {
-	type AstNode,
-	type BooleanNode,
-	type CommentNode,
-	type ErrorNode,
-	type FloatNode,
-	type IntegerNode,
-	type LiteralBaseNode,
-	type LiteralNode,
-	type LongNode,
-	type ResourceLocationBaseNode,
-	type ResourceLocationNode,
-	type StringBaseNode,
-	type StringNode,
-	type SymbolBaseNode,
-	type SymbolNode,
-	UnicodeEscapeNode,
+import type {
+	AstNode,
+	BooleanNode,
+	CommentNode,
+	ErrorNode,
+	FloatNode,
+	IntegerNode,
+	LiteralBaseNode,
+	LiteralNode,
+	LongNode,
+	ResourceLocationBaseNode,
+	ResourceLocationNode,
+	StringBaseNode,
+	StringNode,
+	SymbolBaseNode,
+	SymbolNode,
 } from '../../node/index.js'
+import { UnicodeEscapeNode } from '../../node/index.js'
 import type { MetaRegistry } from '../../service/index.js'
 import { Range } from '../../source/index.js'
 import { traversePreOrder } from '../util.js'
