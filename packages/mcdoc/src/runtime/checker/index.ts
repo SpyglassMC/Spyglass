@@ -471,8 +471,7 @@ function handleNodeAttachers<T>(
 					)
 				}
 				if (node.children) {
-					const retained = node.children.filter(c => UnicodeEscapeNode.is(c))
-					node.children = [child, ...retained]
+					node.children = [child, ...node.children]
 				} else {
 					node.children = [child]
 				}
