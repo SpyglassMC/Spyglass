@@ -13,14 +13,20 @@ export const uriBinder: UriBinder = (uris: readonly string[], ctx: UriBinderCont
 		if (!rel) {
 			continue
 		}
-		const path = rel.replace(/^mcdoc\//, '').slice(0, -Extension.length).replace(/(^|\/)mod$/, '')
+		const segments = rel.split('/')
+		const fileName = segments.pop()!.slice(0, -Extension.length)
+		const path = segments.slice(segments.lastIndexOf('mcdoc') + 1)
+		if (fileName !== 'mod') {
+			path.push(fileName)
+		}
 		// file:///root/foo.mcdoc -> ::foo
 		// file:///root/foo/mod.mcdoc -> ::foo
 		// file:///root/foo/bar.mcdoc -> ::foo::bar
 		// file:///root/mcdoc/mod.mcdoc -> ::
 		// file:///root/mcdoc/foo/mod.mcdoc -> ::foo
 		// file:///root/mcdoc/foo/bar.mcdoc -> ::foo::bar
-		ctx.symbols.query(uri, 'mcdoc', segToIdentifier(path.split('/'))).ifDefined(() => {})
+		// file:///root/dir/mcdoc/foo.mcdoc -> ::foo
+		ctx.symbols.query(uri, 'mcdoc', segToIdentifier(path)).ifDefined(() => {})
 			.elseEnter({
 				data: { subcategory: 'module' },
 				usage: { type: 'definition' },
