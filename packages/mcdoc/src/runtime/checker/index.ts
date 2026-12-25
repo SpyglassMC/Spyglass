@@ -428,19 +428,8 @@ function handleNodeAttachers<T>(
 	if (!nodeAttacher && !stringAttacher) {
 		return
 	}
-	const original = runtimeValue.originalNode
-	if (AstNode.is(original) && StringBaseNode.is(original)) {
-		const hasOverlappingErr = ctx.err.errors.some(e =>
-			original.range.start <= e.range.start
-			&& e.range.end <= original.range.end
-			&& e.severity === ErrorSeverity.Error
-		)
-		if (hasOverlappingErr) {
-			return
-		}
-		if (original.invalid) {
-			return
-		}
+	if (!ctx.isValidNode(ctx, runtimeValue.originalNode)) {
+		return
 	}
 	handleAttributes(typeDef.attributes, ctx, (handler, config) => {
 		const parser = handler.stringParser?.(config, typeDef, ctx)
