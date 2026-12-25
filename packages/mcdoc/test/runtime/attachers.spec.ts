@@ -115,11 +115,18 @@ describe('mcdoc runtime attachers', () => {
 		})
 
 		it('does not run the parser when the string has an unresolved escape', async () => {
-			const escape = makeEscape('')
-			const run = await runAttachers(makeStringNode([escape]))
+			const node = core.string({ quotes: ['"'], escapable: {} })(
+				new core.Source(String.raw`"\N{Not A Real Name}"`),
+				core.ParserContext.create(mockProjectData(), {
+					doc: TextDocument.create('test.snbt', 'snbt', 0, ''),
+				}),
+			)
+			node.invalid = true
+			const originalChildren = node.children
+			const run = await runAttachers(node)
 			assert.equal(run.parserRan, false)
 			// The escape child is left alone; nothing was attached to it.
-			assert.deepEqual(run.children, [escape])
+			assert.deepEqual(run.children, originalChildren)
 		})
 
 		it('runs the parser when the escape is resolved', async () => {

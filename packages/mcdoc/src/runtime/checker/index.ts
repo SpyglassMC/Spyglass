@@ -5,8 +5,8 @@ import {
 	type FullResourceLocation,
 	Range,
 	Source,
+	StringBaseNode,
 	type SymbolQuery,
-	UnicodeEscapeNode,
 } from '@spyglassmc/core'
 import { localize } from '@spyglassmc/locales'
 import { TypeDefSymbolData } from '../../binder/index.js'
@@ -428,27 +428,18 @@ function handleNodeAttachers<T>(
 	if (!nodeAttacher && !stringAttacher) {
 		return
 	}
-	if (
-		(runtimeValue.inferredType.kind === 'literal'
-			&& runtimeValue.inferredType.value.kind === 'string')
-		|| runtimeValue.inferredType.kind === 'string'
-	) {
-		const original = runtimeValue.originalNode
-		if (AstNode.is(original)) {
-			const hasOverlappingErr = ctx.err.errors.some(e =>
-				original.range.start <= e.range.start
-				&& e.range.end <= original.range.end
-				&& e.severity === ErrorSeverity.Error
-			)
-			if (hasOverlappingErr) {
-				return
-			}
-			const hasUnresolvedEscape = original.children?.some(c =>
-				UnicodeEscapeNode.is(c) && c.resolved === ''
-			)
-			if (hasUnresolvedEscape) {
-				return
-			}
+	const original = runtimeValue.originalNode
+	if (AstNode.is(original) && StringBaseNode.is(original)) {
+		const hasOverlappingErr = ctx.err.errors.some(e =>
+			original.range.start <= e.range.start
+			&& e.range.end <= original.range.end
+			&& e.severity === ErrorSeverity.Error
+		)
+		if (hasOverlappingErr) {
+			return
+		}
+		if (original.invalid) {
+			return
 		}
 	}
 	handleAttributes(typeDef.attributes, ctx, (handler, config) => {

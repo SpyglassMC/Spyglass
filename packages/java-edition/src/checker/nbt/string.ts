@@ -236,6 +236,7 @@ function finalizeEscape(
 		const inner = raw.startsWith('\\N{') ? raw.slice(3, -1) : raw.slice(2)
 		const codepoint = resolveNamedEscape(inner, escapeRange, ctx)
 		if (codepoint === undefined) {
+			node.invalid = true
 			return
 		}
 		child.resolved = String.fromCodePoint(codepoint)
@@ -249,6 +250,7 @@ function finalizeEscape(
 	const codepoint = parseInt(hex, 16)
 	if (Number.isNaN(codepoint) || codepoint < 0 || codepoint > 0x10FFFF) {
 		// Malformed hex: the parser already reported a diagnostic for it.
+		node.invalid = true
 		return
 	}
 	child.codepoint = codepoint

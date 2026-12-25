@@ -178,6 +178,16 @@ describe('string checker', () => {
 			assert.equal(run.checkErrors.length, 1)
 			assert.equal(run.node.value, '\\N{nonsense}')
 		})
+
+		it('marks a string with an unresolved escape invalid', () => {
+			const run = runChecker('"\\N{nonsense}"', baseOptions())
+			assert.equal(run.node.invalid, true)
+		})
+
+		it('does not mark a string with resolved escapes invalid', () => {
+			const run = runChecker('"\\u00a7"', baseOptions())
+			assert.equal(run.node.invalid, undefined)
+		})
 	})
 
 	describe('the valueMap stays consistent after a resolved \\N{…}', () => {
