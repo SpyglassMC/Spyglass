@@ -2,7 +2,7 @@
 
 import type { TextDocument } from 'vscode-languageserver-textdocument'
 import type { Logger } from '../common/index.js'
-import { formatterContextIndentation, isValidNode } from '../processor/index.js'
+import { formatterContextIndentation } from '../processor/index.js'
 import type { Range } from '../source/index.js'
 import { ReadonlySource } from '../source/index.js'
 import type { SymbolUtil } from '../symbol/index.js'
@@ -130,7 +130,6 @@ export namespace BinderContext {
 export interface CheckerContext extends ProcessorContext {
 	err: ErrorReporter
 	ensureBindingStarted: (this: void, uri: string) => Promise<unknown>
-	isValidNode: (ctx: CheckerContext, node: unknown) => boolean
 }
 interface CheckerContextOptions extends ProcessorContextOptions {
 	err?: ErrorReporter
@@ -141,7 +140,6 @@ export namespace CheckerContext {
 			...ProcessorContext.create(project, opts),
 			err: opts.err ?? new ErrorReporter(project.ctx['errorSource']),
 			ensureBindingStarted: project.ensureBindingStarted?.bind(project),
-			isValidNode,
 		}
 	}
 }

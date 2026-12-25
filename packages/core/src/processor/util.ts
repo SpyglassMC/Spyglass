@@ -1,5 +1,4 @@
-import type { CheckerContext, DeepReadonly } from '../index.js'
-import { ErrorSeverity, StringBaseNode } from '../index.js'
+import type { DeepReadonly } from '../index.js'
 import { AstNode } from '../node/index.js'
 
 type Callback<R> = (this: void, node: AstNode, parents: AstNode[]) => R
@@ -43,21 +42,4 @@ function traversePreOrderImpl(
 		traversePreOrderImpl(child, shouldContinue, shouldCallFn, fn, parents)
 		parents.shift()
 	}
-}
-
-export function isValidNode<T>(ctx: CheckerContext, node: T) {
-	if (AstNode.is(node) && StringBaseNode.is(node)) {
-		const hasOverlappingErr = ctx.err.errors.some(e =>
-			node.range.start <= e.range.start
-			&& e.range.end <= node.range.end
-			&& e.severity === ErrorSeverity.Error
-		)
-		if (hasOverlappingErr) {
-			return false
-		}
-		if (node.invalid) {
-			return false
-		}
-	}
-	return true
 }
