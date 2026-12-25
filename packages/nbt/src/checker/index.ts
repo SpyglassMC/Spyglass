@@ -129,47 +129,7 @@ export function typeDefinition(
 			mcdoc.runtime.checker.McdocCheckerContext.create(ctx, {
 				allowMissingKeys: options.isPredicate || options.isMerge,
 				requireCanonical: options.isPredicate,
-				tryConvertTo: (node, target) => {
-					if (target.kind === 'boolean' && NbtByteNode.is(node)) {
-						if (node.value === 0) {
-							return { kind: 'literal', value: { kind: 'boolean', value: false } }
-						} else if (node.value === 1) {
-							return { kind: 'literal', value: { kind: 'boolean', value: true } }
-						}
-					}
-					if (target.kind === 'tuple' && NbtListNode.is(node)) {
-						return {
-							kind: 'tuple',
-							items: [],
-						}
-					}
-					if (!options.isPredicate) {
-						if (NbtNumberNode.is(node)) {
-							const literalValue = mcdoc.LiteralNumericValue.makeIfValid(
-								target.kind,
-								node.value,
-								NbtIntegerAlikeNode.is(node),
-								true,
-							)
-							if (literalValue !== undefined) {
-								return { kind: 'literal', value: literalValue }
-							}
-						}
-						if (NbtCollectionNode.is(node)) {
-							switch (target.kind) {
-								case 'list':
-									return { kind: 'list', item: { kind: 'any' } }
-								case 'byte_array':
-								case 'int_array':
-								case 'long_array':
-									return { kind: target.kind }
-								case 'tuple':
-									return { kind: 'tuple', items: [] }
-							}
-						}
-					}
-					return undefined
-				},
+				tryConvertTo: (node, target) => tryConvertNbtTo(node, target, options.isPredicate),
 				getChildren: node => {
 					const { type } = node
 					if (
@@ -223,6 +183,54 @@ export function typeDefinition(
 			}),
 		)
 	}
+}
+
+function isPrimitiveArray(
+	kind: SimplifiedMcdocTypeNoUnion['kind'],
+): kind is mcdoc.PrimitiveArrayType['kind'] {
+	return kind === 'byte_array' || kind === 'int_array' || kind === 'long_array'
+}
+
+function tryConvertNbtTo(
+	node: NbtNode,
+	target: SimplifiedMcdocTypeNoUnion,
+	isPredicate = false,
+): SimplifiedMcdocTypeNoUnion | undefined {
+	if (
+		target.kind === 'boolean' && NbtByteNode.is(node)
+		&& (node.value === 0 || node.value === 1)
+	) {
+		return { kind: 'literal', value: { kind: 'boolean', value: node.value === 1 } }
+	}
+	if (target.kind === 'tuple' && NbtListNode.is(node)) {
+		return { kind: 'tuple', items: [] }
+	}
+	if (isPredicate) {
+		return undefined
+	}
+	if (NbtNumberNode.is(node)) {
+		const literalValue = mcdoc.LiteralNumericValue.makeIfValid(
+			target.kind,
+			node.value,
+			NbtIntegerAlikeNode.is(node),
+			true,
+		)
+		if (literalValue !== undefined) {
+			return { kind: 'literal', value: literalValue }
+		}
+	}
+	if (NbtCollectionNode.is(node)) {
+		if (isPrimitiveArray(target.kind)) {
+			return { kind: target.kind }
+		}
+		if (target.kind === 'list') {
+			return { kind: 'list', item: { kind: 'any' } }
+		}
+		if (target.kind === 'tuple') {
+			return { kind: 'tuple', items: [] }
+		}
+	}
+	return undefined
 }
 
 function attachNbtTypeInfo(
@@ -384,7 +392,7 @@ interface NbtPathRuntimeData {
 	hoverKeys: NbtPathKeyNode[]
 }
 
-function NbtPathRuntimeNode(
+function createNbtPathRuntimeNode(
 	data: NbtPathRuntimeData,
 ): RuntimeNode<NbtPathRuntimeData> {
 	return { originalNode: data, inferredType: data.type }
@@ -413,18 +421,21 @@ export function path(
 		if (NbtCompoundNode.is(node)) {
 			runtimData.children = node.children.filter(pair => pair.key).map(pair => {
 				return {
-					key: NbtPathRuntimeNode(fromNbt(pair.key!)),
-					possibleValues: pair.value ? [NbtPathRuntimeNode(fromNbt(pair.value))] : [],
+					key: createNbtPathRuntimeNode(fromNbt(pair.key!)),
+					possibleValues: pair.value ? [createNbtPathRuntimeNode(fromNbt(pair.value))] : [],
 				}
 			})
 		} else if (NbtCollectionNode.is(node)) {
 			runtimData.children = node.children.filter(entry => entry.value).map(entry => [
-				NbtPathRuntimeNode(fromNbt(entry.value!)),
+				createNbtPathRuntimeNode(fromNbt(entry.value!)),
 			])
 		}
 		return runtimData
 	}
 
+	function isArrayIndex(node: core.AstNode): boolean {
+		return NbtPathIndexNode.is(node) && !NbtCompoundNode.is(node.children?.[0])
+	}
 	// Infer the type of an element in the Path,
 	// or check if the element matches the expected type.
 	function inferOrCheckType(
@@ -436,12 +447,24 @@ export function path(
 		if (data.type.kind === 'unsafe') {
 			Object.assign(data.type, requiredType)
 			data.source = source
-		} else if (data.type.kind !== requiredType.kind) {
+		} else if (
+			data.type.kind !== requiredType.kind
+			&& !(isPrimitiveArray(data.type.kind) && isArrayIndex(source))
+		) {
+			const key = data.hoverKeys.at(-1)
+			const tag = data.nodes[0]?.type
+			// Maps the 1.21.5 bool() and uuid() to their actual types only for reporting purposes
+			const actualTag = tag === 'nbt:bool_function'
+				? 'nbt:byte'
+				: tag === 'nbt:uuid_function'
+				? 'nbt:int_array'
+				: tag ?? (data.type.kind === 'list' ? 'nbt:list' : 'nbt:compound')
 			ctx.err.report(
 				localize(
-					'expected-got',
-					mcdoc.McdocType.toString(data.type),
-					mcdoc.McdocType.toString(requiredType),
+					'nbt.checker.path.type-conflict',
+					key ? localeQuote(key.children[0].value) : localize('nbt.node'),
+					localizeTag(actualTag),
+					localizeTag(requiredType.kind === 'list' ? 'nbt:list' : 'nbt:compound'),
 				),
 				source,
 			)
@@ -458,7 +481,10 @@ export function path(
 			!Array.isArray(child) && keyOf(child) === key.children[0].value
 		)
 		if (!matches.length) {
-			const member = { key: NbtPathRuntimeNode(fromNbt(key.children[0])), possibleValues: [] }
+			const member = {
+				key: createNbtPathRuntimeNode(fromNbt(key.children[0])),
+				possibleValues: [],
+			}
 			data.children.push(member)
 			matches.push(member)
 		}
@@ -467,7 +493,7 @@ export function path(
 				member.key.originalNode.nodes.push(key.children[0])
 			}
 			if (!member.possibleValues.length) {
-				member.possibleValues.push(NbtPathRuntimeNode(makeNew(key, { kind: 'unsafe' })))
+				member.possibleValues.push(createNbtPathRuntimeNode(makeNew(key, { kind: 'unsafe' })))
 			}
 			return member.possibleValues.map(value => {
 				value.originalNode.hoverKeys.push(key)
@@ -504,15 +530,18 @@ export function path(
 			if (NbtCompoundNode.is(filter)) {
 				core.checker.fallbackSync(filter, ctx)
 			}
-			current = current.map(data => {
+			current = current.flatMap(data => {
 				inferOrCheckType(data, { kind: 'list', item: { kind: 'any' } }, part, ctx)
 				data.pathTargets.push(part)
+				if (NbtCompoundNode.is(filter) && isPrimitiveArray(data.type.kind)) {
+					return []
+				}
 				const element = makeNew(part, { kind: 'unsafe' })
 				if (NbtCompoundNode.is(filter)) {
 					addFilter(element, filter, ctx)
 				}
-				data.children.push([NbtPathRuntimeNode(element)])
-				return element
+				data.children.push([createNbtPathRuntimeNode(element)])
+				return [element]
 			})
 		}
 		const leaf = { type: 'leaf', range: core.Range.create(path.range.end) } as const
@@ -526,27 +555,17 @@ export function path(
 			allowMissingKeys: true,
 			requireCanonical: true,
 			getChildren: runtimeData => runtimeData.children,
-			tryConvertTo: (runTimeData, target) => {
-				const node = runTimeData.nodes[0]
-				if (
-					target.kind === 'boolean' && NbtByteNode.is(node)
-					&& (node.value === 0 || node.value === 1)
-				) {
-					return { kind: 'literal', value: { kind: 'boolean', value: node.value === 1 } }
+			tryConvertTo: (data, target) => {
+				const node = data.nodes[0]
+				if (node) {
+					return tryConvertNbtTo(node, target, true)
 				}
-				if (
-					runTimeData.type.kind === 'list' && (target.kind === 'tuple'
-						|| runTimeData.pathTargets.some(NbtPathIndexNode.is))
-				) {
-					switch (target.kind) {
-						case 'tuple':
-							return { kind: 'tuple', items: [] }
-						case 'byte_array':
-							return { kind: 'byte_array' }
-						case 'int_array':
-							return { kind: 'int_array' }
-						case 'long_array':
-							return { kind: 'long_array' }
+				if (data.type.kind === 'list') {
+					if (target.kind === 'tuple') {
+						return { kind: 'tuple', items: [] }
+					}
+					if (isPrimitiveArray(target.kind) && isArrayIndex(data.source)) {
+						return { kind: target.kind }
 					}
 				}
 				return undefined
@@ -600,7 +619,7 @@ export function path(
 	return (path, ctx) => {
 		const root = pathToTree(path, ctx)
 		mcdoc.runtime.checker.typeDefinition(
-			[NbtPathRuntimeNode(root)],
+			[createNbtPathRuntimeNode(root)],
 			{ kind: 'dispatcher', registry, parallelIndices: getIndices(id) },
 			createContext(path, ctx),
 		)
