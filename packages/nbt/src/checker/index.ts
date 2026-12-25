@@ -1,7 +1,10 @@
 import * as core from '@spyglassmc/core'
 import { localeQuote, localize } from '@spyglassmc/locales'
 import * as mcdoc from '@spyglassmc/mcdoc'
-import type { SimplifiedMcdocTypeNoUnion } from '@spyglassmc/mcdoc/lib/runtime/checker/index.js'
+import type {
+	McdocCheckerContext,
+	SimplifiedMcdocTypeNoUnion,
+} from '@spyglassmc/mcdoc/lib/runtime/checker/index.js'
 import type { NbtPathChild, NbtPathNode, TypedNbtNode } from '../node/index.js'
 import {
 	NbtByteNode,
@@ -104,6 +107,23 @@ function getIndices(
 	}
 }
 
+function isValidNode<T>(ctx: McdocCheckerContext<T>, node: T) {
+	if (core.AstNode.is(node) && core.StringBaseNode.is(node)) {
+		const hasOverlappingErr = ctx.err.errors.some(e =>
+			node.range.start <= e.range.start
+			&& e.range.end <= node.range.end
+			&& e.severity === core.ErrorSeverity.Error
+		)
+		if (hasOverlappingErr) {
+			return false
+		}
+		if (node.invalid) {
+			return false
+		}
+	}
+	return true
+}
+
 /**
  * @param identifier An identifier of mcdoc compound definition. e.g. `::minecraft::util::invitem::InventoryItem`
  */
@@ -198,6 +218,7 @@ export function typeDefinition(
 						mcdoc.runtime.checker.getDefaultErrorRange<NbtNode>,
 					)(error)
 				},
+				isValidNode,
 				attachTypeInfo: (node, definition, desc = '') => {
 					node.typeDef = definition
 					node.requireCanonical = options.isPredicate
@@ -449,6 +470,7 @@ export function path(
 						({ originalNode: link }) => link.node.range,
 					)(error)
 				},
+				isValidNode,
 				attachTypeInfo: function attachTypeInfo(
 					link,
 					definition,

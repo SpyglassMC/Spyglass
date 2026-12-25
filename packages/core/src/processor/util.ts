@@ -1,5 +1,5 @@
 import type { DeepReadonly } from '../index.js'
-import type { AstNode } from '../node/index.js'
+import { AstNode } from '../node/index.js'
 
 type Callback<R> = (this: void, node: AstNode, parents: AstNode[]) => R
 
