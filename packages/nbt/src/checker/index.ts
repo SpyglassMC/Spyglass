@@ -267,7 +267,10 @@ function attachNbtTypeInfo(
 				node.parent.value.hover = valueHover
 			}
 		}
-	} else if (NbtPrimitiveNode.is(node)) {
+	} else if (
+		NbtPrimitiveNode.is(node)
+		&& !(node.parent && NbtPathKeyNode.is(node.parent))
+	) {
 		let hover = `\`\`\`typescript\n${mcdoc.McdocType.toString(definition)}\n\`\`\`\n${desc}`
 		// Preserve any hover set by the parser (e.g. the decimal
 		// value of a hex/binary literal) so it shows up alongside
