@@ -381,18 +381,22 @@ export function blockStates(blocks: string[], _options: Options = {}): core.Sync
 	}
 }
 
-/**A partial NBT value described by NBT path and its filters.*/
+/** A partial NBT value described by NBT path and its filters. */
 interface NbtPathRuntimeData {
 	source: core.AstNode
 	type: SimplifiedMcdocTypeNoUnion
 	children: RuntimeUnion<NbtPathRuntimeData>[]
-	/** Original NBT nodes represented*/
+	/** Original NBT nodes represented */
 	nodes: NbtNode[]
 	pathTargets: (NbtPathChild | { type: 'leaf'; range: core.Range })[]
 	hoverKeys: NbtPathKeyNode[]
 }
 
-function createNbtPathRuntimeNode(
+function createPathRuntimeData(source: core.AstNode, type: SimplifiedMcdocTypeNoUnion): NbtPathRuntimeData {
+	return { source, type, children: [], nodes: [], pathTargets: [], hoverKeys: [] }
+}
+
+function createPathRuntimeNode(
 	data: NbtPathRuntimeData,
 ): RuntimeNode<NbtPathRuntimeData> {
 	return { originalNode: data, inferredType: data.type }
@@ -402,226 +406,224 @@ export function path(
 	registry: core.FullResourceLocation,
 	id: core.FullResourceLocation | readonly core.FullResourceLocation[] | undefined,
 ): core.SyncChecker<NbtPathNode> {
-	function makeNew(source: core.AstNode, type: SimplifiedMcdocTypeNoUnion): NbtPathRuntimeData {
-		return { source, type, children: [], nodes: [], pathTargets: [], hoverKeys: [] }
-	}
-	function keyOf(child: RuntimeUnion<NbtPathRuntimeData>): string | undefined {
-		if (
-			!Array.isArray(child) && child.key.inferredType.kind === 'literal'
-			&& child.key.inferredType.value.kind === 'string'
-		) {
-			return child.key.inferredType.value.value
-		}
-		return undefined
-	}
-	/** Convert an NBT into a {@link NbtPathRuntimeData} */
-	function fromNbt(node: NbtNode): NbtPathRuntimeData {
-		const runtimData: NbtPathRuntimeData = makeNew(node, inferType(node))
-		runtimData.nodes.push(node)
-		if (NbtCompoundNode.is(node)) {
-			runtimData.children = node.children.filter(pair => pair.key).map(pair => {
-				return {
-					key: createNbtPathRuntimeNode(fromNbt(pair.key!)),
-					possibleValues: pair.value ? [createNbtPathRuntimeNode(fromNbt(pair.value))] : [],
-				}
-			})
-		} else if (NbtCollectionNode.is(node)) {
-			runtimData.children = node.children.filter(entry => entry.value).map(entry => [
-				createNbtPathRuntimeNode(fromNbt(entry.value!)),
-			])
-		}
-		return runtimData
-	}
-
-	function isArrayIndex(node: core.AstNode): boolean {
-		return NbtPathIndexNode.is(node) && !NbtCompoundNode.is(node.children?.[0])
-	}
-	// Infer the type of an element in the Path,
-	// or check if the element matches the expected type.
-	function inferOrCheckType(
-		data: NbtPathRuntimeData,
-		requiredType: SimplifiedMcdocTypeNoUnion,
-		source: core.AstNode,
-		ctx: core.CheckerContext,
-	): void {
-		if (data.type.kind === 'unsafe') {
-			Object.assign(data.type, requiredType)
-			data.source = source
-		} else if (
-			data.type.kind !== requiredType.kind
-			&& !(isPrimitiveArray(data.type.kind) && isArrayIndex(source))
-		) {
-			const key = data.hoverKeys.at(-1)
-			const tag = data.nodes[0]?.type
-			// Maps the 1.21.5 bool() and uuid() to their actual types only for reporting purposes
-			const actualTag = tag === 'nbt:bool_function'
-				? 'nbt:byte'
-				: tag === 'nbt:uuid_function'
-				? 'nbt:int_array'
-				: tag ?? (data.type.kind === 'list' ? 'nbt:list' : 'nbt:compound')
-			ctx.err.report(
-				localize(
-					'nbt.checker.path.type-conflict',
-					key ? localeQuote(key.children[0].value) : localize('nbt.node'),
-					localizeTag(actualTag),
-					localizeTag(requiredType.kind === 'list' ? 'nbt:list' : 'nbt:compound'),
-				),
-				source,
-			)
-		}
-	}
-	function addPathKey(
-		data: NbtPathRuntimeData,
-		key: NbtPathKeyNode,
-		ctx: core.CheckerContext,
-	): NbtPathRuntimeData[] {
-		inferOrCheckType(data, { kind: 'struct', fields: [] }, key, ctx)
-		data.pathTargets.push(key)
-		const matches = data.children.filter((child): child is RuntimePair<NbtPathRuntimeData> =>
-			!Array.isArray(child) && keyOf(child) === key.children[0].value
-		)
-		if (!matches.length) {
-			const member = {
-				key: createNbtPathRuntimeNode(fromNbt(key.children[0])),
-				possibleValues: [],
-			}
-			data.children.push(member)
-			matches.push(member)
-		}
-		return matches.flatMap(member => {
-			if (!member.key.originalNode.nodes.includes(key.children[0])) {
-				member.key.originalNode.nodes.push(key.children[0])
-			}
-			if (!member.possibleValues.length) {
-				member.possibleValues.push(createNbtPathRuntimeNode(makeNew(key, { kind: 'unsafe' })))
-			}
-			return member.possibleValues.map(value => {
-				value.originalNode.hoverKeys.push(key)
-				return value.originalNode
-			})
-		})
-	}
-	function addFilter(
-		data: NbtPathRuntimeData,
-		filterNode: NbtCompoundNode,
-		ctx: core.CheckerContext,
-	): void {
-		inferOrCheckType(data, { kind: 'struct', fields: [] }, filterNode, ctx)
-		data.children.push(...fromNbt(filterNode).children)
-		data.nodes.push(filterNode)
-	}
-	function pathToTree(path: NbtPathNode, ctx: core.CheckerContext): NbtPathRuntimeData {
-		const root = makeNew(path, { kind: 'unsafe' })
-		let current = [root]
-		for (const part of path.children) {
-			if (NbtPathKeyNode.is(part)) {
-				current = current.flatMap(data => addPathKey(data, part, ctx))
-				continue
-			}
-			if (NbtPathFilterNode.is(part)) {
-				core.checker.fallbackSync(part.children[0], ctx)
-				for (const data of current) {
-					addFilter(data, part.children[0], ctx)
-					data.pathTargets.push(part)
-				}
-				continue
-			}
-			const filter = part.children?.[0]
-			if (NbtCompoundNode.is(filter)) {
-				core.checker.fallbackSync(filter, ctx)
-			}
-			current = current.flatMap(data => {
-				inferOrCheckType(data, { kind: 'list', item: { kind: 'any' } }, part, ctx)
-				data.pathTargets.push(part)
-				if (NbtCompoundNode.is(filter) && isPrimitiveArray(data.type.kind)) {
-					return []
-				}
-				const element = makeNew(part, { kind: 'unsafe' })
-				if (NbtCompoundNode.is(filter)) {
-					addFilter(element, filter, ctx)
-				}
-				data.children.push([createNbtPathRuntimeNode(element)])
-				return [element]
-			})
-		}
-		const leaf = { type: 'leaf', range: core.Range.create(path.range.end) } as const
-		for (const data of current) {
-			data.pathTargets.push(leaf)
-		}
-		return root
-	}
-	function createContext(path: NbtPathNode, ctx: core.CheckerContext) {
-		return mcdoc.runtime.checker.McdocCheckerContext.create<NbtPathRuntimeData>(ctx, {
-			allowMissingKeys: true,
-			requireCanonical: true,
-			getChildren: runtimeData => runtimeData.children,
-			tryConvertTo: (data, target) => {
-				const node = data.nodes[0]
-				if (node) {
-					return tryConvertNbtTo(node, target, true)
-				}
-				if (data.type.kind === 'list') {
-					if (target.kind === 'tuple') {
-						return { kind: 'tuple', items: [] }
-					}
-					if (isPrimitiveArray(target.kind) && isArrayIndex(data.source)) {
-						return { kind: target.kind }
-					}
-				}
-				return undefined
-			},
-			reportError: error => {
-				if (error.kind !== 'invalid_collection_length') {
-					mcdoc.runtime.checker.getDefaultErrorReporter<NbtPathRuntimeData>(
-						ctx,
-						({ originalNode }) => originalNode.source.range,
-					)(error)
-				}
-			},
-			attachTypeInfo: (runtimeData, definition, desc = '', originalDefinition) => {
-				for (const node of runtimeData.nodes) {
-					attachNbtTypeInfo(node, definition, desc, true)
-				}
-				for (const node of runtimeData.pathTargets) {
-					if (node.type === 'leaf') {
-						path.endOriginalTypeDef = originalDefinition
-						path.endTypeDef = definition
-					} else {
-						node.typeDef = definition
-					}
-				}
-				for (const key of runtimeData.hoverKeys) {
-					key.hover = `\`\`\`typescript\n${key.children[0].value}: ${
-						mcdoc.McdocType.toString(definition)
-					}\n\`\`\`\n${desc}`
-				}
-			},
-			nodeAttacher: (runtimeData, attacher) => {
-				for (const node of [...runtimeData.nodes, ...runtimeData.pathTargets]) {
-					if (node.type !== 'leaf') {
-						attacher(node)
-					}
-				}
-			},
-			stringAttacher: (runtimeData, attacher) => {
-				for (const node of runtimeData.nodes.filter(NbtStringNode.is)) {
-					attacher(node)
-					if (node.children) {
-						core.AstNode.setParents(node)
-						core.binder.fallbackSync(node, ctx)
-						core.checker.fallbackSync(node, ctx)
-					}
-				}
-			},
-		})
-	}
-
 	return (path, ctx) => {
 		const root = pathToTree(path, ctx)
 		mcdoc.runtime.checker.typeDefinition(
-			[createNbtPathRuntimeNode(root)],
+			[createPathRuntimeNode(root)],
 			{ kind: 'dispatcher', registry, parallelIndices: getIndices(id) },
-			createContext(path, ctx),
+			mcdoc.runtime.checker.McdocCheckerContext.create(ctx, {
+				allowMissingKeys: true,
+				requireCanonical: true,
+				getChildren: runtimeData => runtimeData.children,
+				tryConvertTo: (data, target) => {
+					const node = data.nodes[0]
+					if (node) {
+						return tryConvertNbtTo(node, target, true)
+					}
+					if (data.type.kind === 'list') {
+						if (target.kind === 'tuple') {
+							return { kind: 'tuple', items: [] }
+						}
+						if (isPrimitiveArray(target.kind) && isArrayIndex(data.source)) {
+							return { kind: target.kind }
+						}
+					}
+					return undefined
+				},
+				reportError: error => {
+					if (error.kind !== 'invalid_collection_length') {
+						mcdoc.runtime.checker.getDefaultErrorReporter<NbtPathRuntimeData>(
+							ctx,
+							({ originalNode }) => originalNode.source.range,
+						)(error)
+					}
+				},
+				attachTypeInfo: (runtimeData, definition, desc = '', originalDefinition) => {
+					for (const node of runtimeData.nodes) {
+						attachNbtTypeInfo(node, definition, desc, true)
+					}
+					for (const node of runtimeData.pathTargets) {
+						if (node.type === 'leaf') {
+							path.endOriginalTypeDef = originalDefinition
+							path.endTypeDef = definition
+						} else {
+							node.typeDef = definition
+						}
+					}
+					for (const key of runtimeData.hoverKeys) {
+						key.hover = `\`\`\`typescript\n${key.children[0].value}: ${
+							mcdoc.McdocType.toString(definition)
+						}\n\`\`\`\n${desc}`
+					}
+				},
+				nodeAttacher: (runtimeData, attacher) => {
+					for (const node of [...runtimeData.nodes, ...runtimeData.pathTargets]) {
+						if (node.type !== 'leaf') {
+							attacher(node)
+						}
+					}
+				},
+				stringAttacher: (runtimeData, attacher) => {
+					for (const node of runtimeData.nodes.filter(NbtStringNode.is)) {
+						attacher(node)
+						if (node.children) {
+							core.AstNode.setParents(node)
+							core.binder.fallbackSync(node, ctx)
+							core.checker.fallbackSync(node, ctx)
+						}
+					}
+				},
+			}),
 		)
 	}
+}
+
+function keyOf(child: RuntimeUnion<NbtPathRuntimeData>): string | undefined {
+	if (
+		!Array.isArray(child) && child.key.inferredType.kind === 'literal'
+		&& child.key.inferredType.value.kind === 'string'
+	) {
+		return child.key.inferredType.value.value
+	}
+	return undefined
+}
+
+function pathDataFromNbt(node: NbtNode): NbtPathRuntimeData {
+	const runtimeData: NbtPathRuntimeData = createPathRuntimeData(node, inferType(node))
+	runtimeData.nodes.push(node)
+	if (NbtCompoundNode.is(node)) {
+		runtimeData.children = node.children.filter(pair => pair.key).map(pair => {
+			return {
+				key: createPathRuntimeNode(pathDataFromNbt(pair.key!)),
+				possibleValues: pair.value ? [createPathRuntimeNode(pathDataFromNbt(pair.value))] : [],
+			}
+		})
+	} else if (NbtCollectionNode.is(node)) {
+		runtimeData.children = node.children.filter(entry => entry.value).map(entry => [
+			createPathRuntimeNode(pathDataFromNbt(entry.value!)),
+		])
+	}
+	return runtimeData
+}
+
+function isArrayIndex(node: core.AstNode): boolean {
+	return NbtPathIndexNode.is(node) && !NbtCompoundNode.is(node.children?.[0])
+}
+
+// Infer the type of an element in the Path,
+// or check if the element matches the expected type.
+function inferOrCheckType(
+	data: NbtPathRuntimeData,
+	requiredType: SimplifiedMcdocTypeNoUnion,
+	source: core.AstNode,
+	ctx: core.CheckerContext,
+): void {
+	if (data.type.kind === 'unsafe') {
+		Object.assign(data.type, requiredType)
+		data.source = source
+	} else if (
+		data.type.kind !== requiredType.kind
+		&& !(isPrimitiveArray(data.type.kind) && isArrayIndex(source))
+	) {
+		const key = data.hoverKeys.at(-1)
+		const tag = data.nodes[0]?.type
+		// Maps the 1.21.5 bool() and uuid() to their actual types only for reporting purposes
+		const actualTag = tag === 'nbt:bool_function'
+			? 'nbt:byte'
+			: tag === 'nbt:uuid_function'
+			? 'nbt:int_array'
+			: tag ?? (data.type.kind === 'list' ? 'nbt:list' : 'nbt:compound')
+		ctx.err.report(
+			localize(
+				'nbt.checker.path.type-conflict',
+				key ? localeQuote(key.children[0].value) : localize('nbt.node'),
+				localizeTag(actualTag),
+				localizeTag(requiredType.kind === 'list' ? 'nbt:list' : 'nbt:compound'),
+			),
+			source,
+		)
+	}
+}
+
+function addPathKey(
+	data: NbtPathRuntimeData,
+	key: NbtPathKeyNode,
+	ctx: core.CheckerContext,
+): NbtPathRuntimeData[] {
+	inferOrCheckType(data, { kind: 'struct', fields: [] }, key, ctx)
+	data.pathTargets.push(key)
+	const matches = data.children.filter((child): child is RuntimePair<NbtPathRuntimeData> =>
+		!Array.isArray(child) && keyOf(child) === key.children[0].value
+	)
+	if (!matches.length) {
+		const member = {
+			key: createPathRuntimeNode(pathDataFromNbt(key.children[0])),
+			possibleValues: [],
+		}
+		data.children.push(member)
+		matches.push(member)
+	}
+	return matches.flatMap(member => {
+		if (!member.key.originalNode.nodes.includes(key.children[0])) {
+			member.key.originalNode.nodes.push(key.children[0])
+		}
+		if (!member.possibleValues.length) {
+			member.possibleValues.push(createPathRuntimeNode(createPathRuntimeData(key, { kind: 'unsafe' })))
+		}
+		return member.possibleValues.map(value => {
+			value.originalNode.hoverKeys.push(key)
+			return value.originalNode
+		})
+	})
+}
+
+function addFilter(
+	data: NbtPathRuntimeData,
+	filterNode: NbtCompoundNode,
+	ctx: core.CheckerContext,
+): void {
+	inferOrCheckType(data, { kind: 'struct', fields: [] }, filterNode, ctx)
+	data.children.push(...pathDataFromNbt(filterNode).children)
+	data.nodes.push(filterNode)
+}
+
+function pathToTree(path: NbtPathNode, ctx: core.CheckerContext): NbtPathRuntimeData {
+	const root = createPathRuntimeData(path, { kind: 'unsafe' })
+	let current = [root]
+	for (const part of path.children) {
+		if (NbtPathKeyNode.is(part)) {
+			current = current.flatMap(data => addPathKey(data, part, ctx))
+			continue
+		}
+		if (NbtPathFilterNode.is(part)) {
+			core.checker.fallbackSync(part.children[0], ctx)
+			for (const data of current) {
+				addFilter(data, part.children[0], ctx)
+				data.pathTargets.push(part)
+			}
+			continue
+		}
+		const filter = part.children?.[0]
+		if (NbtCompoundNode.is(filter)) {
+			core.checker.fallbackSync(filter, ctx)
+		}
+		current = current.flatMap(data => {
+			inferOrCheckType(data, { kind: 'list', item: { kind: 'any' } }, part, ctx)
+			data.pathTargets.push(part)
+			if (NbtCompoundNode.is(filter) && isPrimitiveArray(data.type.kind)) {
+				return []
+			}
+			const element = createPathRuntimeData(part, { kind: 'unsafe' })
+			if (NbtCompoundNode.is(filter)) {
+				addFilter(element, filter, ctx)
+			}
+			data.children.push([createPathRuntimeNode(element)])
+			return [element]
+		})
+	}
+	const leaf = { type: 'leaf', range: core.Range.create(path.range.end) } as const
+	for (const data of current) {
+		data.pathTargets.push(leaf)
+	}
+	return root
 }
