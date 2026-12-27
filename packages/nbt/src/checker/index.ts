@@ -392,7 +392,10 @@ interface NbtPathRuntimeData {
 	hoverKeys: NbtPathKeyNode[]
 }
 
-function createPathRuntimeData(source: core.AstNode, type: SimplifiedMcdocTypeNoUnion): NbtPathRuntimeData {
+function createPathRuntimeData(
+	source: core.AstNode,
+	type: SimplifiedMcdocTypeNoUnion,
+): NbtPathRuntimeData {
 	return { source, type, children: [], nodes: [], pathTargets: [], hoverKeys: [] }
 }
 
@@ -568,7 +571,9 @@ function addPathKey(
 			member.key.originalNode.nodes.push(key.children[0])
 		}
 		if (!member.possibleValues.length) {
-			member.possibleValues.push(createPathRuntimeNode(createPathRuntimeData(key, { kind: 'unsafe' })))
+			member.possibleValues.push(
+				createPathRuntimeNode(createPathRuntimeData(key, { kind: 'unsafe' })),
+			)
 		}
 		return member.possibleValues.map(value => {
 			value.originalNode.hoverKeys.push(key)
