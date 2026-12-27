@@ -112,7 +112,7 @@ export interface EnvConfig {
 	/**
 	 * Whether to enable the project symbol cache.
 	 *
-	 * Currently enabled by default.
+	 * May improve startup performance for some projects. Currently disabled by default.
 	 */
 	enableSymbolCache: boolean
 	/**
@@ -360,7 +360,7 @@ export const VanillaConfig: Config = {
 		permissionLevel: 2,
 		plugins: [],
 		mcmetaSummaryOverrides: {},
-		enableSymbolCache: true,
+		enableSymbolCache: false,
 		enableMcdocCaching: false,
 	},
 	format: {

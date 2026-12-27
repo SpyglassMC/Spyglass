@@ -266,7 +266,7 @@
         "spyglassmc.env.enableSymbolCache": {
           "type": "boolean",
           "markdownDescription": "%spyglassmc.env.enableSymbolCache%",
-          "default": true
+          "default": false
         },
         "spyglassmc.env.enableMcdocCaching": {
           "type": "boolean",
