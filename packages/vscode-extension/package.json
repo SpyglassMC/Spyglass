@@ -9,7 +9,7 @@
   "scripts": {
     "build": "wireit",
     "build:dev": "wireit",
-    "release": "vsce publish --oidc && ovsx publish",
+    "release": "vsce publish --oidc",
     "release:dry": "echo \"DO NOT PUBLISH (DRY)\"",
     "watch": "npm run build:dev --watch"
   },
