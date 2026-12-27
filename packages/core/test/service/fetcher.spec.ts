@@ -44,8 +44,8 @@ describe('fetcher', () => {
 	describe('No existing cache entry', () => {
 		it('Should return response when fetch is ok on first attempt', async () => {
 			agent
-				.get('https://example.com')
-				.intercept({ path: '/foo' })
+				.get('https://httpbin.org')
+				.intercept({ path: `/base64/${btoa('example data')}` })
 				.reply(() => {
 					return {
 						statusCode: 200,
@@ -58,7 +58,7 @@ describe('fetcher', () => {
 			const response = await fetchWithCache(
 				externals,
 				logger,
-				'https://example.com/foo',
+				`https://httpbin.org/base64/${btoa('example data')}`,
 				undefined,
 				TEST_FETCHER_OPTIONS,
 			)
@@ -67,7 +67,7 @@ describe('fetcher', () => {
 
 		it('Should return response when fetch is ok on retry', async () => {
 			agent
-				.get('https://example.com')
+				.get('https://httpbin.org')
 				.intercept({ path: '/foo' })
 				.reply(() => {
 					return {
@@ -78,7 +78,7 @@ describe('fetcher', () => {
 				.times(1)
 
 			agent
-				.get('https://example.com')
+				.get('https://httpbin.org')
 				.intercept({ path: '/foo' })
 				.reply(() => {
 					return {
@@ -92,7 +92,7 @@ describe('fetcher', () => {
 			const response = await fetchWithCache(
 				externals,
 				logger,
-				'https://example.com/foo',
+				'https://httpbin.org/foo',
 				undefined,
 				TEST_FETCHER_OPTIONS,
 			)
@@ -101,8 +101,8 @@ describe('fetcher', () => {
 
 		it('Should throw exception when fetch is not ok after all retries', async () => {
 			agent
-				.get('https://example.com')
-				.intercept({ path: '/foo' })
+				.get('https://httpbin.org')
+				.intercept({ path: '/status/500' })
 				.reply(() => {
 					return {
 						statusCode: 500,
@@ -116,7 +116,7 @@ describe('fetcher', () => {
 				await fetchWithCache(
 					externals,
 					logger,
-					'https://example.com/foo',
+					'https://httpbin.org/status/500',
 					undefined,
 					TEST_FETCHER_OPTIONS,
 				)
@@ -125,8 +125,8 @@ describe('fetcher', () => {
 
 		it('Should throw exception when fetch times out after all retries', async () => {
 			agent
-				.get('https://example.com')
-				.intercept({ path: '/foo' })
+				.get('https://httpbin.org')
+				.intercept({ path: '/delay/3' })
 				.reply(() => {
 					return {
 						statusCode: 200,
@@ -141,7 +141,7 @@ describe('fetcher', () => {
 				await fetchWithCache(
 					externals,
 					logger,
-					'https://example.com/foo',
+					'https://httpbin.org/delay/3',
 					undefined,
 					TEST_FETCHER_OPTIONS,
 				)
@@ -156,7 +156,7 @@ describe('fetcher', () => {
 			externals = mockExternals().externals
 			const cache = await externals.web.getCache()
 			await cache.put(
-				'https://example.com/foo',
+				'https://httpbin.org/foo',
 				new Response('cached data', {
 					status: 200,
 					statusText: 'OK',
@@ -167,7 +167,7 @@ describe('fetcher', () => {
 
 		it('Should return cache on 304', async () => {
 			agent
-				.get('https://example.com')
+				.get('https://httpbin.org')
 				.intercept({ path: '/foo' })
 				.reply(() => {
 					return {
@@ -179,7 +179,7 @@ describe('fetcher', () => {
 			const response = await fetchWithCache(
 				externals,
 				logger,
-				'https://example.com/foo',
+				'https://httpbin.org/foo',
 				undefined,
 				TEST_FETCHER_OPTIONS,
 			)
@@ -188,7 +188,7 @@ describe('fetcher', () => {
 
 		it('Should return remote data on ok', async () => {
 			agent
-				.get('https://example.com')
+				.get('https://httpbin.org')
 				.intercept({ path: '/foo' })
 				.reply(() => {
 					return {
@@ -201,7 +201,7 @@ describe('fetcher', () => {
 			const response = await fetchWithCache(
 				externals,
 				logger,
-				'https://example.com/foo',
+				'https://httpbin.org/foo',
 				undefined,
 				TEST_FETCHER_OPTIONS,
 			)
@@ -210,7 +210,7 @@ describe('fetcher', () => {
 
 		it('Should return remote data on retry ok', async () => {
 			agent
-				.get('https://example.com')
+				.get('https://httpbin.org')
 				.intercept({ path: '/foo' })
 				.reply(() => {
 					return {
@@ -220,7 +220,7 @@ describe('fetcher', () => {
 				})
 				.times(1)
 			agent
-				.get('https://example.com')
+				.get('https://httpbin.org')
 				.intercept({ path: '/foo' })
 				.reply(() => {
 					return {
@@ -233,7 +233,7 @@ describe('fetcher', () => {
 			const response = await fetchWithCache(
 				externals,
 				logger,
-				'https://example.com/foo',
+				'https://httpbin.org/foo',
 				undefined,
 				TEST_FETCHER_OPTIONS,
 			)
@@ -242,7 +242,7 @@ describe('fetcher', () => {
 
 		it('Should return stale cache data when remote error', async () => {
 			agent
-				.get('https://example.com')
+				.get('https://httpbin.org')
 				.intercept({ path: '/foo' })
 				.reply(() => {
 					return {
@@ -255,7 +255,7 @@ describe('fetcher', () => {
 			const response = await fetchWithCache(
 				externals,
 				logger,
-				'https://example.com/foo',
+				'https://httpbin.org/foo',
 				undefined,
 				TEST_FETCHER_OPTIONS,
 			)
@@ -264,7 +264,7 @@ describe('fetcher', () => {
 
 		it('Should return stale cache data when remote times out', async () => {
 			agent
-				.get('https://example.com')
+				.get('https://httpbin.org')
 				.intercept({ path: '/foo' })
 				.reply(() => {
 					return {
@@ -278,7 +278,7 @@ describe('fetcher', () => {
 			const response = await fetchWithCache(
 				externals,
 				logger,
-				'https://example.com/foo',
+				'https://httpbin.org/foo',
 				undefined,
 				TEST_FETCHER_OPTIONS,
 			)

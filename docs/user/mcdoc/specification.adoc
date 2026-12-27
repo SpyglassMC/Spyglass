@@ -11,7 +11,7 @@ This document defines the syntax and semantics of the mcdoc format.
 
 Normally, the **workspace** (the directory where the mcdoc interpreter operates: for command line tools, this could be the working directory; for code editors like VS Code, this could be the root directory shown in the sidebar explorer) is considered as the **root** of a mcdoc project.
 
-If, however, there exists a folder named `mcdoc` directly under the workspace and all `mcdoc` files inside the workspace are stored under that direcotry, it will be considered as the root instead.
+Additionally, any directory named `mcdoc` will also be considered as the root.
 
 == Syntax syntax
 
