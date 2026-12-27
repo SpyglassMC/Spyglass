@@ -15,8 +15,8 @@
 			"locales"
 		],
 		"released": {
-			"commit": "f59c84a7aa20ae3150287184bc1d55cdb9ee27d3",
-			"version": "0.4.59"
+			"commit": "79955270c9c6a03c4cd9de1a0d766cb47ea02aa0",
+			"version": "0.4.60"
 		}
 	},
 	"discord-bot": {
@@ -28,7 +28,7 @@
 		],
 		"released": {
 			"commit": "38e5de325e2d41cae60e65a8e290b6736f3e7362",
-			"version": "0.3.76"
+			"version": "0.3.77"
 		}
 	},
 	"java-edition": {
@@ -41,8 +41,8 @@
 			"nbt"
 		],
 		"released": {
-			"commit": "4f606112a57a71c272cc390080f35c0d8474141b",
-			"version": "0.3.74"
+			"commit": "0df1d7f41d663cf2a1f643abaa91c01198af9e10",
+			"version": "0.3.75"
 		}
 	},
 	"json": {
@@ -65,7 +65,7 @@
 		],
 		"released": {
 			"commit": "93dfb2d88bbd8e9df2f39ebc27e25319d0b1e4ad",
-			"version": "0.4.74"
+			"version": "0.4.75"
 		}
 	},
 	"locales": {
