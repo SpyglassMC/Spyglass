@@ -1,13 +1,5 @@
-import {
-	AstNode,
-	type CheckerContext,
-	ErrorSeverity,
-	type FullResourceLocation,
-	Range,
-	Source,
-	StringBaseNode,
-	type SymbolQuery,
-} from '@spyglassmc/core'
+import type { CheckerContext, FullResourceLocation, SymbolQuery } from '@spyglassmc/core'
+import { Range, Source } from '@spyglassmc/core'
 import { localize } from '@spyglassmc/locales'
 import { TypeDefSymbolData } from '../../binder/index.js'
 import type {
