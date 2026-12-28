@@ -103,7 +103,8 @@ export function registerMcdocAttributes(meta: core.MetaRegistry, rootTreeNode: m
 	mcdoc.runtime.registerAttribute(meta, 'score_holder', scoreHolderValidator, {
 		stringParser: (config) =>
 			makeInfallible(parser.scoreHolder('reference', config.amount), localize('score-holder')),
-		stringMocker: (_, __, ctx) => ScoreHolderNode.mock(ctx.offset),
+		stringMocker: (config, _, ctx) =>
+			ScoreHolderNode.mock(ctx.offset, config.amount === 'multiple'),
 	})
 	mcdoc.runtime.registerAttribute(meta, 'tag', () => undefined, {
 		stringParser: () => parser.tag('reference'),

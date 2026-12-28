@@ -569,15 +569,17 @@ export interface ScoreHolderNode extends core.AstNode {
 	fakeName?: core.SymbolNode
 	selector?: EntitySelectorNode
 	wildcard?: core.LiteralNode
+	multiple: boolean
 }
 export namespace ScoreHolderNode {
-	export function mock(range: core.RangeLike): ScoreHolderNode {
+	export function mock(range: core.RangeLike, multiple: boolean): ScoreHolderNode {
 		const fakeName = core.SymbolNode.mock(range, { category: 'score_holder' })
 		return {
 			type: 'mcfunction:score_holder',
 			range: core.Range.get(range),
 			children: [fakeName],
 			fakeName,
+			multiple,
 		}
 	}
 }

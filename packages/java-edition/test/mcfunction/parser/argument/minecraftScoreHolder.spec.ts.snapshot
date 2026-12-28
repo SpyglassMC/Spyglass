@@ -6,6 +6,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '*' with {\
       "start": 0,
       "end": 1
     },
+    "multiple": false,
     "wildcard": {
       "type": "literal",
       "range": {
@@ -15,7 +16,16 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '*' with {\
       "value": "*"
     }
   },
-  "errors": []
+  "errors": [
+    {
+      "range": {
+        "start": 0,
+        "end": 1
+      },
+      "message": "Wildcard “*” is not allowed here",
+      "severity": 3
+    }
+  ]
 }
 `;
 
@@ -27,6 +37,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '*' with {\
       "start": 0,
       "end": 1
     },
+    "multiple": true,
     "wildcard": {
       "type": "literal",
       "range": {
@@ -48,6 +59,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '0123' with
       "start": 0,
       "end": 4
     },
+    "multiple": false,
     "fakeName": {
       "type": "symbol",
       "range": {
@@ -69,6 +81,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '0123' with
       "start": 0,
       "end": 4
     },
+    "multiple": true,
     "fakeName": {
       "type": "symbol",
       "range": {
@@ -90,6 +103,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@a[ = 1 , 
       "start": 0,
       "end": 11
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -323,6 +337,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@a[ scores
       "start": 0,
       "end": 32
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -955,6 +970,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@a[ scores
       "start": 0,
       "end": 35
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -1430,6 +1446,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@a[ sort =
       "start": 0,
       "end": 24
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -1766,6 +1783,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@a[ tag = 
       "start": 0,
       "end": 31
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -2376,6 +2394,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@a[ team =
       "start": 0,
       "end": 35
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -3018,6 +3037,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@a[ team =
       "start": 0,
       "end": 31
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -3605,6 +3625,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@a[ type =
       "start": 0,
       "end": 19
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -3942,6 +3963,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@a[ unknow
       "start": 0,
       "end": 19
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -4175,6 +4197,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@a[ x = 0.
       "start": 0,
       "end": 46
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -5000,6 +5023,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@a[ x = 0.
       "start": 0,
       "end": 68
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -6180,6 +6204,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@a[ x_rota
       "start": 0,
       "end": 64
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -6855,6 +6880,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@a[ x_rota
       "start": 0,
       "end": 64
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -7521,6 +7547,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@e' with {
       "start": 0,
       "end": 2
     },
+    "multiple": false,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -7569,6 +7596,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@e' with {
       "start": 0,
       "end": 2
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -7608,6 +7636,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@e[ type =
       "start": 0,
       "end": 43
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -8285,6 +8314,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@e[ type =
       "start": 0,
       "end": 35
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -8914,6 +8944,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@e[ type =
       "start": 0,
       "end": 19
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -9245,6 +9276,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@e[ type =
       "start": 0,
       "end": 39
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -9867,6 +9899,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse '@s[ sort =
       "start": 0,
       "end": 41
     },
+    "multiple": true,
     "selector": {
       "type": "mcfunction:entity_selector",
       "range": {
@@ -10510,6 +10543,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse 'Player' wi
       "start": 0,
       "end": 6
     },
+    "multiple": false,
     "fakeName": {
       "type": "symbol",
       "range": {
@@ -10531,6 +10565,7 @@ exports[`mcfunction argument parser > minecraft:score_holder > Parse 'Player' wi
       "start": 0,
       "end": 6
     },
+    "multiple": true,
     "fakeName": {
       "type": "symbol",
       "range": {
