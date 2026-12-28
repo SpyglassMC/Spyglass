@@ -22,6 +22,7 @@ scripts/unicode/
 # LLM Usage
 .temp/
 .claude/
+.commandcode/
 .agents/
 CLAUDE.md
 AGENTS.md
