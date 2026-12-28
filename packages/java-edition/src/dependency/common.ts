@@ -89,7 +89,7 @@ export namespace PackMcmeta {
 		throw new Error('No pack format found')
 	}
 
-	export async function getType(packRoot: string, externals: core.Externals) {
+	export async function getType(packRoot: string, externals: core.Externals): Promise<PackType> {
 		const dir = await externals.fs.readdir(packRoot)
 		const isResourcePack = dir.some(e => e.isDirectory() && e.name === 'assets')
 			&& !dir.some(e => e.isDirectory() && e.name === 'data')
@@ -97,8 +97,10 @@ export namespace PackMcmeta {
 	}
 }
 
+export type PackType = 'data' | 'assets'
+
 export interface PackInfo {
-	type: 'data' | 'assets'
+	type: PackType
 	packRoot: string
 	format: number
 }

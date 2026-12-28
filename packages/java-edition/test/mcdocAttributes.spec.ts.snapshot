@@ -1,0 +1,281 @@
+exports[`validatePackMetadata > {\"max_format\":88} 1`] = `
+[
+  {
+    "range": {
+      "start": 0,
+      "end": 1
+    },
+    "message": "Missing key “min_format”",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"min_format\":65,\"max_format\":66} 1`] = `
+[
+  {
+    "range": {
+      "start": 0,
+      "end": 1
+    },
+    "message": "Missing key “supported_formats”",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"min_format\":65,\"max_format\":66} 2`] = `
+[]
+`;
+
+exports[`validatePackMetadata > {\"min_format\":80,\"max_format\":81} 1`] = `
+[
+  {
+    "range": {
+      "start": 0,
+      "end": 1
+    },
+    "message": "Missing key “supported_formats”",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"min_format\":88,\"max_format\":[88,2]} 1`] = `
+[]
+`;
+
+exports[`validatePackMetadata > {\"min_format\":88} 1`] = `
+[
+  {
+    "range": {
+      "start": 0,
+      "end": 1
+    },
+    "message": "Missing key “max_format”",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"min_format\":89,\"max_format\":88} 1`] = `
+[
+  {
+    "range": {
+      "start": 30,
+      "end": 32
+    },
+    "message": "The minimum format 89 is larger than the maximum format 88.*",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":14,\"supported_formats\":[14,14],\"min_format\":14,\"max_format\":14} 1`] = `
+[
+  {
+    "range": {
+      "start": 15,
+      "end": 17
+    },
+    "message": "Expected a number greater than or equal to 15 but got 14",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":14,\"supported_formats\":[14,81]} 1`] = `
+[]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":15} 1`] = `
+[]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":16,\"supported_formats\":[17,19]} 1`] = `
+[
+  {
+    "range": {
+      "start": 15,
+      "end": 17
+    },
+    "message": "Expected an integer between 17 and 19 but got 16",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":63,\"supported_formats\":[62,64],\"min_format\":[62,1],\"max_format\":64} 1`] = `
+[]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":64} 1`] = `
+[]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":65,\"supported_formats\":[65,66],\"min_format\":65,\"max_format\":66} 1`] = `
+[]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":65,\"supported_formats\":[65,66],\"min_format\":65,\"max_format\":66} 2`] = `
+[
+  {
+    "range": {
+      "start": 38,
+      "end": 45
+    },
+    "message": "Unknown key “supported_formats”",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":80,\"supported_formats\":[79,81],\"min_format\":[79,1],\"max_format\":81} 1`] = `
+[]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":80,\"supported_formats\":[79,81]} 1`] = `
+[]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":80,\"supported_formats\":[81,80]} 1`] = `
+[
+  {
+    "range": {
+      "start": 38,
+      "end": 45
+    },
+    "message": "The minimum format 81 is larger than the maximum format 80",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":80,\"supported_formats\":[81,81],\"min_format\":81,\"max_format\":81} 1`] = `
+[
+  {
+    "range": {
+      "start": 15,
+      "end": 17
+    },
+    "message": "Expected an integer between 81 and 81 but got 80",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":80,\"supported_formats\":{\"min_inclusive\":79,\"max_inclusive\":81}} 1`] = `
+[]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":81,\"supported_formats\":[80,82]} 1`] = `
+[
+  {
+    "range": {
+      "start": 0,
+      "end": 1
+    },
+    "message": "Missing at least one of the keys “min_format” or “max_format”",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":81} 1`] = `
+[]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":82,\"supported_formats\":[80,81]} 1`] = `
+[
+  {
+    "range": {
+      "start": 15,
+      "end": 17
+    },
+    "message": "Expected an integer between 80 and 81 but got 82",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":82} 1`] = `
+[
+  {
+    "range": {
+      "start": 0,
+      "end": 1
+    },
+    "message": "Missing at least one of the keys “min_format” or “max_format”",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"pack_format\":88,\"min_format\":88,\"max_format\":88} 1`] = `
+[]
+`;
+
+exports[`validatePackMetadata > {\"supported_formats\":[79,81],\"min_format\":80,\"max_format\":81} 1`] = `
+[
+  {
+    "range": {
+      "start": 21,
+      "end": 28
+    },
+    "message": "“supported_formats” does not match “min_format”",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"supported_formats\":[80,80],\"min_format\":80,\"max_format\":81} 1`] = `
+[
+  {
+    "range": {
+      "start": 21,
+      "end": 28
+    },
+    "message": "“supported_formats” does not match “max_format”",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"supported_formats\":[80,81],\"min_format\":80,\"max_format\":81} 1`] = `
+[
+  {
+    "range": {
+      "start": 0,
+      "end": 1
+    },
+    "message": "Missing key “pack_format”",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {\"supported_formats\":[88,89],\"min_format\":88,\"max_format\":89} 1`] = `
+[
+  {
+    "range": {
+      "start": 21,
+      "end": 28
+    },
+    "message": "Unknown key “supported_formats”",
+    "severity": 3
+  }
+]
+`;
+
+exports[`validatePackMetadata > {} 1`] = `
+[
+  {
+    "range": {
+      "start": 0,
+      "end": 1
+    },
+    "message": "Missing at least one of the keys “pack_format”, “supported_formats”, “min_format”, or “max_format”",
+    "severity": 3
+  }
+]
+`;
