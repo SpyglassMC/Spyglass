@@ -158,35 +158,35 @@ export function getPatch(release: ReleaseVersion): PartialRootTreeNode {
 			},
 			data: {
 				children: {
-					get: getDataPatch('target', 'path'),
-					merge: getDataPatch('target', 'nbt', {
+					get: getDataPatch(release, 'target', 'path'),
+					merge: getDataPatch(release, 'target', 'nbt', {
 						isMerge: true,
 						vaultAccessType: SymbolAccessType.Write,
 					}),
-					modify: getDataPatch('target', 'targetPath', {
+					modify: getDataPatch(release, 'target', 'targetPath', {
 						nbtAccessType: SymbolAccessType.Write,
 						vaultAccessType: SymbolAccessType.Write,
 						children: (type) => ({
-							append: getDataModifySource(type, {
+							append: getDataModifySource(release, type, {
 								isListIndex: true,
 							}),
 							insert: {
 								children: {
-									index: getDataModifySource(type, {
+									index: getDataModifySource(release, type, {
 										isListIndex: true,
 									}),
 								},
 							},
-							merge: getDataModifySource(type, {
+							merge: getDataModifySource(release, type, {
 								isMerge: true,
 							}),
-							prepend: getDataModifySource(type, {
+							prepend: getDataModifySource(release, type, {
 								isListIndex: true,
 							}),
-							set: getDataModifySource(type),
+							set: getDataModifySource(release, type),
 						}),
 					}),
-					remove: getDataPatch('target', 'path', {
+					remove: getDataPatch(release, 'target', 'path', {
 						nbtAccessType: SymbolAccessType.Write,
 						vaultAccessType: SymbolAccessType.Write,
 					}),
@@ -212,14 +212,14 @@ export function getPatch(release: ReleaseVersion): PartialRootTreeNode {
 			},
 			execute: {
 				children: {
-					if: ExecuteCondition,
+					if: getExecuteCondition(release),
 					store: {
 						children: {
-							result: ExecuteStoreTarget,
-							success: ExecuteStoreTarget,
+							result: getExecuteStoreTarget(release),
+							success: getExecuteStoreTarget(release),
 						},
 					},
-					unless: ExecuteCondition,
+					unless: getExecuteCondition(release),
 				},
 			},
 			...(ReleaseVersion.cmp(release, '1.21.9') >= 0
@@ -256,7 +256,7 @@ export function getPatch(release: ReleaseVersion): PartialRootTreeNode {
 											} satisfies Partial<NbtParserOptions>,
 										},
 									},
-									with: getDataPatch('source', 'path'),
+									with: getDataPatch(release, 'source', 'path'),
 								},
 							}
 							: {}),
@@ -1114,6 +1114,7 @@ const AdvancementTargets: PartialTreeNode = Object.freeze({
  * @param children Optional patch for children after the NBT argument.
  */
 function getDataPatch(
+	release: ReleaseVersion,
 	vaultKey: 'source' | 'target',
 	nbtKey: 'nbt' | 'path' | 'sourcePath' | 'targetPath' | 'value',
 	{
@@ -1134,17 +1135,18 @@ function getDataPatch(
 		vaultAccessType?: SymbolAccessType | undefined
 	} = {},
 ) {
+	const blockKey = ReleaseVersion.cmp(release, '26.3') < 0 ? `${vaultKey}Pos` : vaultKey
 	return Object.freeze({
 		children: {
 			block: {
 				children: {
-					[`${vaultKey}Pos`]: {
+					[blockKey]: {
 						children: {
 							[nbtKey]: {
 								argument: {
 									options: {
 										dispatcher: 'minecraft:block',
-										dispatchedBy: `${vaultKey}Pos`,
+										dispatchedBy: blockKey,
 										accessType: nbtAccessType,
 										isPredicate,
 										isMerge,
@@ -1208,6 +1210,7 @@ function getDataPatch(
 }
 
 const getDataModifySource = (
+	release: ReleaseVersion,
 	type: 'block' | 'entity' | 'storage',
 	{
 		isMerge = false,
@@ -1216,18 +1219,21 @@ const getDataModifySource = (
 		isMerge?: boolean | undefined
 		isListIndex?: boolean | undefined
 	} = {},
-): PartialTreeNode =>
-	Object.freeze({
+): PartialTreeNode => {
+	const targetKey = type === 'block' && ReleaseVersion.cmp(release, '26.3') < 0
+		? `targetPos`
+		: 'target'
+	return Object.freeze({
 		children: {
-			from: getDataPatch('source', 'sourcePath'),
-			string: getDataPatch('source', 'sourcePath'),
+			from: getDataPatch(release, 'source', 'sourcePath'),
+			string: getDataPatch(release, 'source', 'sourcePath'),
 			value: {
 				children: {
 					value: {
 						argument: {
 							options: {
 								dispatcher: `minecraft:${type}`,
-								dispatchedBy: type === 'block' ? 'targetPos' : 'target',
+								dispatchedBy: targetKey,
 								indexedBy: 'targetPath',
 								isMerge,
 								isListIndex,
@@ -1238,74 +1244,77 @@ const getDataModifySource = (
 			},
 		},
 	})
+}
 
-const ExecuteCondition: PartialTreeNode = Object.freeze({
-	children: {
-		data: getDataPatch('source', 'path', {
-			isPredicate: true,
-		}),
-		predicate: {
-			children: {
-				predicate: {
-					argument: {
-						options: {
-							category: 'predicate',
+const getExecuteCondition = (release: ReleaseVersion): PartialTreeNode =>
+	Object.freeze({
+		children: {
+			data: getDataPatch(release, 'source', 'path', {
+				isPredicate: true,
+			}),
+			predicate: {
+				children: {
+					predicate: {
+						argument: {
+							options: {
+								category: 'predicate',
+							},
 						},
 					},
 				},
 			},
-		},
-		stopwatch: {
-			children: {
-				id: {
-					argument: {
-						options: {
-							category: 'stopwatch',
-						},
-					},
-				},
-			},
-		},
-	},
-})
-
-const ExecuteStoreTarget: PartialTreeNode = Object.freeze({
-	children: {
-		...getDataPatch('target', 'path', {
-			nbtAccessType: SymbolAccessType.Write,
-			vaultAccessType: SymbolAccessType.Write,
-		})
-			.children,
-		bossbar: {
-			children: {
-				id: {
-					argument: {
-						options: {
-							category: 'bossbar',
-							accessType: SymbolAccessType.Write,
-						},
-					},
-				},
-			},
-		},
-		score: {
-			children: {
-				targets: {
-					argument: {
-						usageType: 'definition',
-					},
-					children: {
-						objective: {
-							argument: {
-								accessType: SymbolAccessType.Write,
+			stopwatch: {
+				children: {
+					id: {
+						argument: {
+							options: {
+								category: 'stopwatch',
 							},
 						},
 					},
 				},
 			},
 		},
-	},
-})
+	})
+
+const getExecuteStoreTarget = (release: ReleaseVersion): PartialTreeNode =>
+	Object.freeze({
+		children: {
+			...getDataPatch(release, 'target', 'path', {
+				nbtAccessType: SymbolAccessType.Write,
+				vaultAccessType: SymbolAccessType.Write,
+			})
+				.children,
+			bossbar: {
+				children: {
+					id: {
+						argument: {
+							options: {
+								category: 'bossbar',
+								accessType: SymbolAccessType.Write,
+							},
+						},
+					},
+				},
+			},
+			score: {
+				children: {
+					targets: {
+						argument: {
+							usageType: 'definition',
+						},
+						children: {
+							objective: {
+								argument: {
+									accessType: SymbolAccessType.Write,
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	})
 
 const LootSource: PartialTreeNode = Object.freeze({
 	children: {

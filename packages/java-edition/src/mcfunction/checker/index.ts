@@ -34,7 +34,7 @@ export const command: core.Checker<mcf.CommandNode> = (node, ctx) => {
 	rootCommand(node.children, 0, ctx)
 }
 
-function getEarlierNode(
+export function getEarlierNode(
 	nodes: mcf.CommandNode['children'],
 	before: number,
 	name: string | undefined,
@@ -301,7 +301,7 @@ function getListLikeChild(
 	}
 }
 
-function nbtPathChecker(dispatchedBy?: core.AstNode): core.SyncChecker<NbtPathNode> {
+export function nbtPathChecker(dispatchedBy?: core.AstNode): core.SyncChecker<NbtPathNode> {
 	return (node, ctx) => {
 		if (!node.properties) {
 			return
