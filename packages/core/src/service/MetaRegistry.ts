@@ -72,7 +72,7 @@ export class MetaRegistry {
 	 */
 	readonly #languages = new Map<string, LanguageOptions>()
 	readonly #binders = new Map<string, Binder<any>>()
-	readonly #checkers = new Map<string, Checker<any>>()
+	readonly #checkers = new Map<string, Set<Checker<any>>>()
 	readonly #colorizers = new Map<string, Colorizer<any>>()
 	readonly #codeActionProviders = new Map<string, CodeActionProvider<any>>()
 	readonly #completers = new Map<string, Completer<any>>()
@@ -152,18 +152,32 @@ export class MetaRegistry {
 		return this.#checkers.has(type)
 	}
 	public getChecker<N extends AstNode>(type: N['type']): Checker<N> {
-		return this.#checkers.get(type) ?? checker.fallback
+		const checkers = this.#checkers.get(type)
+		if (checkers === undefined) {
+			return checker.fallback
+		}
+		return (node, ctx) => {
+			let promise: Promise<void> | undefined
+			for (const check of checkers) {
+				if (promise) {
+					promise = promise.then(() => check(node, ctx))
+				} else {
+					const result = check(node, ctx)
+					if (result !== undefined) {
+						promise = Promise.resolve(result)
+					}
+				}
+			}
+			return promise
+		}
 	}
 	public registerChecker<N extends AstNode>(type: N['type'], checker: Checker<N>): void {
-		const oldChecker = this.#checkers.get(type)
-		if (oldChecker !== undefined) {
-			this.#checkers.set(type, (node, ctx) => {
-				oldChecker(node, ctx)
-				checker(node, ctx)
-			})
-		} else {
-			this.#checkers.set(type, checker)
+		let checkers = this.#checkers.get(type)
+		if (checkers === undefined) {
+			checkers = new Set()
+			this.#checkers.set(type, checkers)
 		}
+		checkers.add(checker)
 	}
 
 	public hasCodeActionProvider<N extends AstNode>(type: N['type']): boolean {
