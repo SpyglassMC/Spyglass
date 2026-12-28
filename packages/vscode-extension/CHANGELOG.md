@@ -1,3 +1,16 @@
+# v4.15.4 (2026-12-27)
+
+### 🐛 Bug Fixes
+- [`7995527`](https://github.com/SpyglassMC/Spyglass/commit/79955270c9c6a03c4cd9de1a0d766cb47ea02aa0) The symbol cache is now disabled by default ([#2142](https://github.com/SpyglassMC/Spyglass/pull/2142))
+- [`f9d0685`](https://github.com/SpyglassMC/Spyglass/commit/f9d0685715ded5c5d5fff96f7d5fd443c54e79b6) Fixed issues with mcdoc prefix in identifiers ([#2139](https://github.com/SpyglassMC/Spyglass/pull/2139))
+- [`46f15cc`](https://github.com/SpyglassMC/Spyglass/commit/46f15cccbaf045c61dd40f8459b8e7383f42248c) Checking NBT paths now considers path filters ([#2097](https://github.com/SpyglassMC/Spyglass/pull/2097))
+
+# v4.14.0 (2026-10-13)
+
+### ✨ New Features
+- [`9948bd9`](https://github.com/SpyglassMC/Spyglass/commit/9948bd9e275d345e530a28e9246e5855ed887e9b) Added `hex_argb` and `hex_rgba` colors info providers ([#2107](https://github.com/SpyglassMC/Spyglass/pull/2107))
+- [`93e822d`](https://github.com/SpyglassMC/Spyglass/commit/93e822dfb23c11d119dde996e380150f2635d11e) Added 26.4-snapshot-3 changes ([#2110](https://github.com/SpyglassMC/Spyglass/pull/2110))
+
 # v4.6.0 (2025-12-16)
 
 ### ✨ New Features

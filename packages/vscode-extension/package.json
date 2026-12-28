@@ -9,7 +9,7 @@
   "scripts": {
     "build": "wireit",
     "build:dev": "wireit",
-    "release": "vsce publish && ovsx publish",
+    "release": "vsce publish --oidc && ovsx publish --trusted-publishing",
     "release:dry": "echo \"DO NOT PUBLISH (DRY)\"",
     "watch": "npm run build:dev --watch"
   },
@@ -49,9 +49,9 @@
   "devDependencies": {
     "@types/vscode": "1.67.0",
     "@vscode/test-electron": "^2.5.2",
-    "@vscode/vsce": "^3.7.1",
+    "@vscode/vsce": "^4.0.0",
     "esbuild": "^0.25.2",
-    "ovsx": "^0.9.1",
+    "ovsx": "^1.5.0",
     "vscode-languageclient": "^9.0.1"
   },
   "repository": {
@@ -98,6 +98,7 @@
           "data/*/advancement/**/*.json",
           "data/*/advancements/**/*.json",
           "data/*/banner_pattern/**/*.json",
+          "data/*/block_sound_set/**/*.json",
           "data/*/block_transformer/**/*.json",
           "data/*/cat_sound_variant/**/*.json",
           "data/*/cat_variant/**/*.json",
@@ -113,6 +114,7 @@
           "data/*/dialog/**/*.json",
           "data/*/dimension/**/*.json",
           "data/*/dimension_type/**/*.json",
+          "data/*/dispense_behavior/**/*.json",
           "data/*/enchantment/**/*.json",
           "data/*/enchantment_provider/**/*.json",
           "data/*/frog_variant/**/*.json",
@@ -261,14 +263,14 @@
           "markdownDescription": "%spyglassmc.env.gameVersion%",
           "default": "Auto"
         },
+        "spyglassmc.env.enableSymbolCache": {
+          "type": "boolean",
+          "markdownDescription": "%spyglassmc.env.enableSymbolCache%",
+          "default": false
+        },
         "spyglassmc.env.enableMcdocCaching": {
           "type": "boolean",
           "markdownDescription": "%spyglassmc.env.enableMcdocCaching%",
-          "default": false
-        },
-        "spyglassmc.env.useFilePolling": {
-          "type": "boolean",
-          "markdownDescription": "%spyglassmc.env.useFilePolling%",
           "default": false
         },
         "spyglassmc.trace.server": {
@@ -379,6 +381,10 @@
         "description": "An operator."
       },
       {
+        "id": "punctuation",
+        "description": "A punctuation like a colon or a comma."
+      },
+      {
         "id": "resourceLocation",
         "description": "A resource location."
       },
@@ -401,6 +407,9 @@
             "keyword.other"
           ],
           "operator": [
+            "keyword.operator"
+          ],
+          "punctuation": [
             "keyword.operator"
           ],
           "resourceLocation": [

@@ -3,22 +3,27 @@ import * as json from '@spyglassmc/json'
 import * as mcdoc from '@spyglassmc/mcdoc'
 import * as nbt from '@spyglassmc/nbt'
 import { jeFileUriPredicate, registerUriBuilders, uriBinder } from './binder/index.js'
+import * as jeChecker from './checker/index.js'
 import type { McmetaSummary, PackInfo } from './dependency/index.js'
 import {
 	fetchMcmetaVersions,
 	getMcmetaSummary,
+	getUnicodeData,
 	getVanillaDatapack,
 	getVanillaMcdoc,
 	getVanillaResourcepack,
 	PackMcmeta,
 	resolveConfiguredVersion,
 	symbolRegistrar,
+	unicodeSymbolRegistrar,
 } from './dependency/index.js'
 import * as jeJson from './json/index.js'
 import { registerMcdocAttributes, registerPackFormatAttribute } from './mcdocAttributes.js'
 import * as jeMcf from './mcfunction/index.js'
+import { migrateCommandTree } from './mcfunction/tree/migration.js'
 
 export * as binder from './binder/index.js'
+export * as checker from './checker/index.js'
 export * as dependency from './dependency/index.js'
 export * as json from './json/index.js'
 export * from './mcdocAttributes.js'
@@ -77,6 +82,12 @@ export const initialize: core.ProjectInitializer = async (ctx) => {
 	meta.registerUriBinder(uriBinder)
 	registerUriBuilders(meta)
 
+	const unicodeData = getUnicodeData()
+	meta.registerSymbolRegistrar('unicode-data', {
+		checksum: unicodeData.checksum,
+		registrar: unicodeSymbolRegistrar(unicodeData),
+	})
+
 	const [versions, packs] = await Promise.all([
 		fetchMcmetaVersions(externals, logger),
 		findPackMcmetas(),
@@ -116,6 +127,9 @@ export const initialize: core.ProjectInitializer = async (ctx) => {
 		return
 	}
 
+	const commands = summary.commands
+	migrateCommandTree(commands, release)
+
 	meta.registerSymbolRegistrar('mcmeta-summary', {
 		checksum: `${summary.checksum}-v4`,
 		registrar: symbolRegistrar(summary as McmetaSummary, release),
@@ -137,7 +151,7 @@ export const initialize: core.ProjectInitializer = async (ctx) => {
 				&& !n.symbol?.path[0]?.startsWith('::minecraft')),
 	})
 
-	registerMcdocAttributes(meta, summary.commands, release)
+	registerMcdocAttributes(meta, commands, release)
 	registerPackFormatAttribute(meta, versions, packs)
 
 	meta.registerLanguage('zip', { extensions: ['.zip'], uriPredicate: jeFileUriPredicate })
@@ -150,8 +164,9 @@ export const initialize: core.ProjectInitializer = async (ctx) => {
 
 	json.getInitializer(jeFileUriPredicate)(ctx)
 	jeJson.initialize(ctx)
-	jeMcf.initialize(ctx, summary.commands, release)
+	jeMcf.initialize(ctx, commands, release)
 	nbt.initialize(ctx)
+	jeChecker.register(meta)
 
 	return { loadedVersion: release, errorSource: release }
 }

@@ -243,7 +243,7 @@ export function typeDefinition<T>(
 		for (const value of node.possibleValues) {
 			const inferredSimplified = simplify(value.node.inferredType, { ctx, node: value }).typeDef
 			const children = ctx.getChildren(value.node.originalNode, inferredSimplified)
-			const childNodes = children.map(c => {
+			value.children = children.map(c => {
 				const ans: CheckerTreeNode<T> = {
 					parent: value,
 					runtimeKey: !Array.isArray(c) ? c.key : undefined,
@@ -287,7 +287,7 @@ export function typeDefinition<T>(
 						if (!childDef) {
 							continue
 						}
-						const child = childNodes[i]
+						const child = value.children[i]
 						const existingDef = child.possibleValues.length > 0
 							? child.possibleValues[0].definitionsByParent
 								.find(
@@ -338,8 +338,7 @@ export function typeDefinition<T>(
 
 				condenseAndPropagate(definitionGroup, definitionErrors)
 			}
-			value.children = childNodes
-			nodeQueue.push(...childNodes)
+			nodeQueue.push(...value.children)
 		}
 	}
 
@@ -365,7 +364,12 @@ function attachTypeInfo<T>(node: CheckerTreeRuntimeNode<T>, ctx: McdocCheckerCon
 	const definitions = node.definitionsByParent.flatMap(d => d.validDefinitions)
 	if (definitions.length === 1) {
 		const { typeDef, groupNode } = definitions[0]
-		ctx.attachTypeInfo?.(node.node.originalNode, typeDef, groupNode.desc)
+		ctx.attachTypeInfo?.(
+			node.node.originalNode,
+			typeDef,
+			groupNode.desc,
+			groupNode.originalTypeDef,
+		)
 		handleNodeAttachers(node.node, typeDef, ctx)
 
 		if (node.entryNode.runtimeKey && groupNode.keyDefinition) {
@@ -377,10 +381,20 @@ function attachTypeInfo<T>(node: CheckerTreeRuntimeNode<T>, ctx: McdocCheckerCon
 			handleNodeAttachers(node.entryNode.runtimeKey, groupNode.keyDefinition, ctx)
 		}
 	} else if (definitions.length > 1) {
-		ctx.attachTypeInfo?.(node.node.originalNode, {
-			kind: 'union',
-			members: definitions.map(d => d.typeDef),
-		})
+		ctx.attachTypeInfo?.(
+			node.node.originalNode,
+			{
+				kind: 'union',
+				members: definitions.map(d => d.typeDef),
+			},
+			undefined,
+			{
+				kind: 'union',
+				members: node.definitionsByParent
+					.filter(d => d.validDefinitions.length > 0)
+					.map(d => d.originalTypeDef),
+			},
+		)
 
 		if (node.entryNode.runtimeKey) {
 			ctx.attachTypeInfo?.(node.entryNode.runtimeKey.originalNode, {

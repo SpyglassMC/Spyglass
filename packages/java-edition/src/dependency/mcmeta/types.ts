@@ -1,4 +1,5 @@
 import * as core from '@spyglassmc/core'
+import type { TreeNodePermissions } from '@spyglassmc/mcfunction'
 
 export interface McmetaVersion {
 	id: string
@@ -321,17 +322,22 @@ export interface McmetaStates {
 
 export type McmetaCommands = RootTreeNode
 
-interface BaseTreeNode {
+export interface BaseTreeNode {
 	type: string
 	children?: { [name: string]: CommandTreeNode }
 	executable?: boolean
 	redirect?: [string]
+	permissions?: TreeNodePermissions
 }
 
 export interface ArgumentTreeNode extends BaseTreeNode {
 	type: 'argument'
-	parser: string
-	properties?: { [name: string]: any }
+	argument: ArgumentTreeData
+}
+
+export interface ArgumentTreeData {
+	type: string
+	[name: string]: any
 }
 
 export interface LiteralTreeNode extends BaseTreeNode {
@@ -344,6 +350,12 @@ export interface RootTreeNode extends BaseTreeNode {
 }
 
 export type CommandTreeNode = ArgumentTreeNode | LiteralTreeNode | RootTreeNode
+
+export interface LegacyParserOptions {
+	type?: 'entities' | 'players' | 'word' | 'phrase' | 'greedy'
+	amount?: 'single' | 'multiple'
+	[name: string]: unknown
+}
 
 export interface McmetaRegistries {
 	[id: string]: string[]

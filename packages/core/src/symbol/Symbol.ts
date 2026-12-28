@@ -29,6 +29,7 @@ export const RegistryCategories = Object.freeze(
 		'consume_effect_type',
 		'context_float_provider_type',
 		'context_int_provider_type',
+		'context_key_set',
 		'creative_mode_tab',
 		'custom_stat',
 		'data_component_predicate_type',
@@ -39,6 +40,7 @@ export const RegistryCategories = Object.freeze(
 		'dialog_action_type',
 		'dialog_body_type',
 		'dialog_type',
+		'dispense_behavior_type',
 		'enchantment_effect_component_type',
 		'enchantment_entity_effect_type',
 		'enchantment_level_based_value_type',
@@ -137,6 +139,7 @@ export const NormalFileCategories = Object.freeze(
 	[
 		'advancement',
 		'banner_pattern',
+		'block_sound_set',
 		'block_transformer',
 		'cat_sound_variant',
 		'cat_variant',
@@ -152,6 +155,7 @@ export const NormalFileCategories = Object.freeze(
 		'dialog',
 		'dimension',
 		'dimension_type',
+		'dispense_behavior',
 		'enchantment',
 		'enchantment_provider',
 		'frog_variant',
@@ -606,7 +610,6 @@ export namespace SymbolTable {
 			if (parentSymbol) {
 				symbol.parentSymbol = parentSymbol
 			}
-
 			if (symbol.members) {
 				linkSymbolMap(symbol.members, symbol, category, path)
 			}
@@ -645,7 +648,6 @@ export namespace SymbolTable {
 			delete symbol.parentMap
 			delete symbol.parentSymbol
 			delete symbol.path
-
 			if (symbol.members) {
 				unlinkSymbolMap(symbol.members)
 			}
