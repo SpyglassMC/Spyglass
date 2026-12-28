@@ -15,12 +15,10 @@ const macroArgument: core.SyncBinder<mcf.MacroArgumentNode> = (node, ctx) => {
 		return
 	}
 
-	ctx.symbols.query(ctx.doc, 'function', functionId, node.value)
-		.ifDeclared((_, query) => query.enter({ usage: { type: 'reference', node } }))
-		.elseEnter({
-			data: { subcategory: 'macro' },
-			usage: { type: 'definition', node },
-		})
+	ctx.symbols.query(ctx.doc, 'function', functionId, node.value).enter({
+		data: { subcategory: 'macro' },
+		usage: { type: 'definition', node },
+	})
 }
 
 export function register(meta: core.MetaRegistry) {
