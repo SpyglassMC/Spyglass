@@ -517,7 +517,10 @@ const vector: Completer<VectorNode> = (node, _ctx) => {
 }
 
 export function register(meta: MetaRegistry, tree: mcf.RootTreeNode) {
-	meta.registerCompleter<mcf.CommandNode>('mcfunction:command', mcf.completer.command(tree, getMockNodes))
+	meta.registerCompleter<mcf.CommandNode>(
+		'mcfunction:command',
+		mcf.completer.command(tree, getMockNodes),
+	)
 	meta.registerCompleter<BlockNode>('mcfunction:block', block)
 	meta.registerCompleter<ComponentListNode>('mcfunction:component_list', componentList)
 	meta.registerCompleter<ComponentTestsNode>('mcfunction:component_tests', componentTests)
