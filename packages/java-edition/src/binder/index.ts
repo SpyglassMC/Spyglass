@@ -19,13 +19,13 @@ import {
 	TaggableResourceLocationCategories,
 } from '@spyglassmc/core'
 import { localeQuote, localize } from '@spyglassmc/locales'
-import { ReleaseVersion } from '../dependency/index.js'
+import { type PackType, ReleaseVersion } from '../dependency/index.js'
 
 interface Resource {
 	path: string
 	category: FileCategory
 	ext: `.${string}`
-	pack: 'data' | 'assets'
+	pack: PackType
 	identifier?: string
 	since?: ReleaseVersion
 	until?: ReleaseVersion
