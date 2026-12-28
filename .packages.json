@@ -15,8 +15,8 @@
 			"locales"
 		],
 		"released": {
-			"commit": "f59c84a7aa20ae3150287184bc1d55cdb9ee27d3",
-			"version": "0.4.59"
+			"commit": "79955270c9c6a03c4cd9de1a0d766cb47ea02aa0",
+			"version": "0.4.61"
 		}
 	},
 	"discord-bot": {
@@ -28,7 +28,7 @@
 		],
 		"released": {
 			"commit": "38e5de325e2d41cae60e65a8e290b6736f3e7362",
-			"version": "0.3.76"
+			"version": "0.3.79"
 		}
 	},
 	"java-edition": {
@@ -41,8 +41,8 @@
 			"nbt"
 		],
 		"released": {
-			"commit": "4f606112a57a71c272cc390080f35c0d8474141b",
-			"version": "0.3.74"
+			"commit": "0df1d7f41d663cf2a1f643abaa91c01198af9e10",
+			"version": "0.3.77"
 		}
 	},
 	"json": {
@@ -53,7 +53,7 @@
 		],
 		"released": {
 			"commit": "933fb6c323f5a6a944cd97349860468998b1e243",
-			"version": "0.3.63"
+			"version": "0.3.64"
 		}
 	},
 	"language-server": {
@@ -65,13 +65,13 @@
 		],
 		"released": {
 			"commit": "93dfb2d88bbd8e9df2f39ebc27e25319d0b1e4ad",
-			"version": "0.4.74"
+			"version": "0.4.77"
 		}
 	},
 	"locales": {
 		"released": {
-			"commit": "a1fce53b72eccaab625882ff98e63c5b42039d5e",
-			"version": "0.3.31"
+			"commit": "46f15cccbaf045c61dd40f8459b8e7383f42248c",
+			"version": "0.3.32"
 		}
 	},
 	"mcdoc": {
@@ -80,8 +80,8 @@
 			"locales"
 		],
 		"released": {
-			"commit": "93dfb2d88bbd8e9df2f39ebc27e25319d0b1e4ad",
-			"version": "0.3.63"
+			"commit": "46f15cccbaf045c61dd40f8459b8e7383f42248c",
+			"version": "0.3.64"
 		}
 	},
 	"mcdoc-cli": {
@@ -91,7 +91,7 @@
 		],
 		"released": {
 			"commit": "31b817702c30ce728406fe1545c6384a211a260d",
-			"version": "0.1.65"
+			"version": "0.1.66"
 		}
 	},
 	"mcfunction": {
@@ -101,7 +101,7 @@
 		],
 		"released": {
 			"commit": "ab8f10d815dc4ac10cec15fe54d80ed72a950cc2",
-			"version": "0.2.63"
+			"version": "0.2.64"
 		}
 	},
 	"nbt": {
@@ -111,8 +111,8 @@
 			"mcdoc"
 		],
 		"released": {
-			"commit": "933fb6c323f5a6a944cd97349860468998b1e243",
-			"version": "0.3.65"
+			"commit": "46f15cccbaf045c61dd40f8459b8e7383f42248c",
+			"version": "0.3.66"
 		}
 	},
 	"playground": {
@@ -124,7 +124,7 @@
 		],
 		"released": {
 			"commit": "45875a8e9155d22daab6145407f555b094ca4a1e",
-			"version": "0.2.74"
+			"version": "0.2.75"
 		}
 	},
 	"vscode-extension": {
@@ -132,8 +132,8 @@
 			"language-server"
 		],
 		"released": {
-			"commit": "a1fce53b72eccaab625882ff98e63c5b42039d5e",
-			"version": "4.15.3"
+			"commit": "7853166d938df83f0a223406a4537d44a2e00b3c",
+			"version": "4.15.5"
 		}
 	},
 	"web-api-server": {

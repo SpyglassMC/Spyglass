@@ -9,7 +9,7 @@
   "scripts": {
     "build": "wireit",
     "build:dev": "wireit",
-    "release": "vsce publish && ovsx publish",
+    "release": "vsce publish --oidc",
     "release:dry": "echo \"DO NOT PUBLISH (DRY)\"",
     "watch": "npm run build:dev --watch"
   },
@@ -49,7 +49,7 @@
   "devDependencies": {
     "@types/vscode": "1.67.0",
     "@vscode/test-electron": "^2.5.2",
-    "@vscode/vsce": "^3.7.1",
+    "@vscode/vsce": "^4.0.0",
     "esbuild": "^0.25.2",
     "ovsx": "^0.9.1",
     "vscode-languageclient": "^9.0.1"
@@ -266,7 +266,7 @@
         "spyglassmc.env.enableSymbolCache": {
           "type": "boolean",
           "markdownDescription": "%spyglassmc.env.enableSymbolCache%",
-          "default": true
+          "default": false
         },
         "spyglassmc.env.enableMcdocCaching": {
           "type": "boolean",

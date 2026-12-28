@@ -44,6 +44,5 @@ jobs:
           BOT_NAME: ${{ secrets.BOT_NAME }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
           WORKFLOW_ACTOR: ${{ github.actor }}
           WORKFLOW_ACTOR_ID: ${{ github.actor_id }}

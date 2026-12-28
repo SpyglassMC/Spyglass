@@ -168,6 +168,7 @@
   "nbt.checker.collection.length-between": "%0% with length between %1% and %2%",
   "nbt.checker.compound.field.union-empty-members": "Disallowed property",
   "nbt.checker.path.index-out-of-bound": "The provided index %0% is out of bound, as the collection can only have at most %1% elements",
+  "nbt.checker.path.type-conflict": "%0% used as both %1% and %2%",
   "nbt.checker.path.unexpected-filter": "Compound filters can only be used on compound tags",
   "nbt.checker.path.unexpected-index": "Indices can only be used on array or list tags",
   "nbt.checker.path.unexpected-key": "String keys can only be specified for compound tags",
