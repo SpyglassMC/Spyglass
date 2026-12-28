@@ -3,6 +3,7 @@ import * as mcf from '@spyglassmc/mcfunction'
 import { registerCustomResources } from '../binder/index.js'
 import type { McmetaCommands } from '../dependency/index.js'
 import { ReleaseVersion } from '../dependency/index.js'
+import * as binder from './binder/index.js'
 import * as checker from './checker/index.js'
 import * as colorizer from './colorizer/index.js'
 import * as completer from './completer/index.js'
@@ -13,6 +14,7 @@ import { signatureHelpProvider } from './signatureHelpProvider.js'
 import { getPatch } from './tree/patch.js'
 import { validatePatchedTree } from './tree/patchValidator.js'
 
+export * as binder from './binder/index.js'
 export * as checker from './checker/index.js'
 export * as colorizer from './colorizer/index.js'
 export * as completer from './completer/index.js'
@@ -58,6 +60,7 @@ export const initialize = (
 
 	registerMcdocAttributes(meta, tree)
 
+	binder.register(meta)
 	checker.register(meta)
 	colorizer.register(meta)
 	completer.register(meta)
