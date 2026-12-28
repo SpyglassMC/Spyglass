@@ -1511,6 +1511,7 @@ export function scoreHolder(
 				type: 'mcfunction:score_holder',
 				range: res.range,
 				children: [res],
+				multiple: amount === 'multiple',
 			}
 
 			if (core.SymbolNode.is(res)) {
@@ -1521,8 +1522,19 @@ export function scoreHolder(
 				ans.wildcard = res
 			}
 
-			if (amount === 'single' && ans.selector && !ans.selector.single) {
-				ctx.err.report(localize('mcfunction.parser.entity-selector.multiple-disallowed'), ans)
+			if (amount === 'single') {
+				if (ans.selector && !ans.selector.single) {
+					ctx.err.report(
+						localize('mcfunction.parser.entity-selector.multiple-disallowed'),
+						ans,
+					)
+				}
+				if (ans.wildcard) {
+					ctx.err.report(
+						localize('mcfunction.parser.score_holder.wildcard-disallowed'),
+						ans,
+					)
+				}
 			}
 
 			return ans
