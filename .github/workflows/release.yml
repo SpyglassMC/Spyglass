@@ -43,6 +43,5 @@ jobs:
           BOT_EMAIL: ${{ secrets.BOT_EMAIL }}
           BOT_NAME: ${{ secrets.BOT_NAME }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
           WORKFLOW_ACTOR: ${{ github.actor }}
           WORKFLOW_ACTOR_ID: ${{ github.actor_id }}

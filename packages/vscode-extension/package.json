@@ -9,7 +9,7 @@
   "scripts": {
     "build": "wireit",
     "build:dev": "wireit",
-    "release": "vsce publish --oidc",
+    "release": "vsce publish --oidc && ovsx publish --trusted-publishing",
     "release:dry": "echo \"DO NOT PUBLISH (DRY)\"",
     "watch": "npm run build:dev --watch"
   },
@@ -51,7 +51,7 @@
     "@vscode/test-electron": "^2.5.2",
     "@vscode/vsce": "^4.0.0",
     "esbuild": "^0.25.2",
-    "ovsx": "^0.9.1",
+    "ovsx": "^1.5.0",
     "vscode-languageclient": "^9.0.1"
   },
   "repository": {
