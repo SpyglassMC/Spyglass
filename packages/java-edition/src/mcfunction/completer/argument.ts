@@ -159,6 +159,25 @@ export const getMockNodes: mcf.completer.MockNodesGetter = (
 			return ResourceLocationNode.mock(range, { category: 'loot_table' })
 		case 'minecraft:mob_effect':
 			return ResourceLocationNode.mock(range, { category: 'mob_effect' })
+		case 'minecraft:nbt_path': {
+			const properties = argument.options
+			if (!properties) {
+				return []
+			}
+			const node = NbtPathNode.mock(range, properties)
+			const dispatchedBy = getEarlierNode(
+				prevNodes,
+				prevNodes.length,
+				properties.dispatchedBy,
+			)
+			const checkerCtx: CheckerContext = {
+				...ctx,
+				err: new ErrorReporter(),
+				ensureBindingStarted: async () => {},
+			}
+			nbtPathChecker(dispatchedBy)(node, checkerCtx)
+			return node
+		}
 		case 'minecraft:objective':
 			return SymbolNode.mock(range, { category: 'objective' })
 		case 'minecraft:objective_criteria':
@@ -225,25 +244,6 @@ export const getMockNodes: mcf.completer.MockNodesGetter = (
 			return []
 		case 'spyglassmc:tag':
 			return SymbolNode.mock(range, { category: 'tag' })
-		case 'minecraft:nbt_path': {
-			const properties = argument.options
-			if (!properties) {
-				return []
-			}
-			const node = NbtPathNode.mock(range, properties)
-			const dispatchedBy = getEarlierNode(
-				prevNodes,
-				prevNodes.length,
-				properties.dispatchedBy,
-			)
-			const checkerCtx: CheckerContext = {
-				...ctx,
-				err: new ErrorReporter(),
-				ensureBindingStarted: async () => {},
-			}
-			nbtPathChecker(dispatchedBy)(node, checkerCtx)
-			return node
-		}
 		// ==== Unimplemented ====
 		case 'minecraft:nbt_compound_tag':
 		case 'minecraft:nbt_tag':
