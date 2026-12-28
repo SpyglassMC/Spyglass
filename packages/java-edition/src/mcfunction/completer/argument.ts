@@ -208,7 +208,7 @@ export const getMockNodes: mcf.completer.MockNodesGetter = (
 		case 'minecraft:scoreboard_slot':
 			return LiteralNode.mock(range, { pool: getScoreboardSlotArgumentValues(ctx) })
 		case 'minecraft:score_holder':
-			return ScoreHolderNode.mock(range)
+			return ScoreHolderNode.mock(range, argument.multiple ?? false)
 		case 'minecraft:slot_source':
 			return [
 				LiteralNode.mock(range, { pool: getItemSlotsArgumentValues(ctx) }),
@@ -465,8 +465,10 @@ const scoreHolder: Completer<ScoreHolderNode> = (node, ctx) => {
 			node.fakeName ?? SymbolNode.mock(node, { category: 'score_holder' }),
 			ctx,
 		)
+		if (node.multiple) {
+			ans.push(...completer.literal(LiteralNode.mock(node, { pool: ['*'] }), ctx))
+		}
 		ans.push(
-			...completer.literal(LiteralNode.mock(node, { pool: ['*'] }), ctx),
 			...selector(
 				EntitySelectorNode.mock(node, { pool: EntitySelectorAtVariable.filterAvailable(ctx) }),
 				ctx,
