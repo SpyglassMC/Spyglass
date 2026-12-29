@@ -141,20 +141,16 @@ export function condenseAndPropagate<T>(
 
 		const parents = node.parents
 			.filter(parent => {
-				const lastDefWithNode = parent.groupNode.validDefinitions
-					.findLast(d => d.children.includes(node))
-				if (lastDefWithNode !== parent) {
+				const lastDefWithPendingChildren = parent.groupNode.validDefinitions
+					.findLast(d => d.children.some(c => c === node || c.condensedErrors.length <= depth))
+				if (lastDefWithPendingChildren !== parent) {
 					// Wait for last definition that leads to this parent
 					return false
 				}
-				const lastChild = parent.groupNode.validDefinitions
-					.flatMap(d => d.children)
+				const lastChild = parent.children
 					.findLast(v => {
 						if (v === node) {
 							return true
-						}
-						if (v.condensedErrors.length > depth) {
-							return false
 						}
 
 						let children = [v]
