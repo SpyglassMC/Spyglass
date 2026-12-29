@@ -150,8 +150,11 @@ export function condenseAndPropagate<T>(
 				const lastChild = parent.groupNode.validDefinitions
 					.flatMap(d => d.children)
 					.findLast(v => {
-						if (v.condensedErrors.length > depth) {
+						if (v === node) {
 							return true
+						}
+						if (v.condensedErrors.length > depth) {
+							return false
 						}
 
 						let children = [v]
