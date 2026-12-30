@@ -305,21 +305,7 @@ exports[`mcdoc runtime checker > Bounds<int @ 1..> type Bounds<T> = struct { min
 
 exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct { [T]: int } > with value {\"minecraft:test\":5} 1`] = `
 {
-  "errors": [
-    {
-      "kind": "unknown_key",
-      "node": {
-        "originalNode": "minecraft:test",
-        "inferredType": {
-          "kind": "literal",
-          "value": {
-            "kind": "string",
-            "value": "minecraft:test"
-          }
-        }
-      }
-    }
-  ],
+  "errors": [],
   "typeAttachments": [
     {
       "node": {
@@ -327,7 +313,39 @@ exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct 
       },
       "definition": {
         "kind": "struct",
-        "fields": []
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "string",
+              "attributes": [
+                {
+                  "name": "id"
+                }
+              ]
+            },
+            "type": {
+              "kind": "int"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": 5,
+      "definition": {
+        "kind": "int"
+      }
+    },
+    {
+      "node": "minecraft:test",
+      "definition": {
+        "kind": "string",
+        "attributes": [
+          {
+            "name": "id"
+          }
+        ]
       }
     }
   ]
@@ -336,21 +354,7 @@ exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct 
 
 exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct { [T]: int } > with value {\"test\":5} 1`] = `
 {
-  "errors": [
-    {
-      "kind": "unknown_key",
-      "node": {
-        "originalNode": "test",
-        "inferredType": {
-          "kind": "literal",
-          "value": {
-            "kind": "string",
-            "value": "test"
-          }
-        }
-      }
-    }
-  ],
+  "errors": [],
   "typeAttachments": [
     {
       "node": {
@@ -358,7 +362,39 @@ exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct 
       },
       "definition": {
         "kind": "struct",
-        "fields": []
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "string",
+              "attributes": [
+                {
+                  "name": "id"
+                }
+              ]
+            },
+            "type": {
+              "kind": "int"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": 5,
+      "definition": {
+        "kind": "int"
+      }
+    },
+    {
+      "node": "test",
+      "definition": {
+        "kind": "string",
+        "attributes": [
+          {
+            "name": "id"
+          }
+        ]
       }
     }
   ]
@@ -369,17 +405,22 @@ exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct 
 {
   "errors": [
     {
-      "kind": "unknown_key",
+      "kind": "type_mismatch",
       "node": {
-        "originalNode": "test",
+        "originalNode": "abc",
         "inferredType": {
           "kind": "literal",
           "value": {
             "kind": "string",
-            "value": "test"
+            "value": "abc"
           }
         }
-      }
+      },
+      "expected": [
+        {
+          "kind": "int"
+        }
+      ]
     }
   ],
   "typeAttachments": [
@@ -389,7 +430,39 @@ exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct 
       },
       "definition": {
         "kind": "struct",
-        "fields": []
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "string",
+              "attributes": [
+                {
+                  "name": "id"
+                }
+              ]
+            },
+            "type": {
+              "kind": "int"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": "abc",
+      "definition": {
+        "kind": "int"
+      }
+    },
+    {
+      "node": "test",
+      "definition": {
+        "kind": "string",
+        "attributes": [
+          {
+            "name": "id"
+          }
+        ]
       }
     }
   ]
@@ -404,7 +477,22 @@ exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct 
       "node": {},
       "definition": {
         "kind": "struct",
-        "fields": []
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "string",
+              "attributes": [
+                {
+                  "name": "id"
+                }
+              ]
+            },
+            "type": {
+              "kind": "int"
+            }
+          }
+        ]
       }
     }
   ]

@@ -1224,7 +1224,17 @@ function applyTypeMapping<T>(child: McdocType, typeMapping: Record<string, Mcdoc
 		case 'struct':
 			return {
 				...child,
-				fields: child.fields.map(f => ({ ...f, type: applyTypeMapping(f.type, typeMapping) })),
+				fields: child.fields.map(f =>
+					f.kind === 'spread'
+						? { kind: f.kind, type: applyTypeMapping(f.type, typeMapping) }
+						: {
+							kind: f.kind,
+							key: typeof (f.key) === 'string'
+								? f.key
+								: applyTypeMapping(f.key, typeMapping),
+							type: applyTypeMapping(f.type, typeMapping),
+						}
+				),
 			}
 
 		case 'union':
