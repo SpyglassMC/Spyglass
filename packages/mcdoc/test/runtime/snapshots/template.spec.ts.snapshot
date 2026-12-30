@@ -20,19 +20,10 @@ exports[`mcdoc runtime checker > Bounds<int @ 1..> type Bounds<T> = struct { min
               }
             },
             "type": {
-              "kind": "mapped",
-              "child": {
-                "kind": "reference",
-                "path": "::test::T"
-              },
-              "mapping": {
-                "::test::T": {
-                  "kind": "int",
-                  "valueRange": {
-                    "kind": 0,
-                    "min": 1
-                  }
-                }
+              "kind": "int",
+              "valueRange": {
+                "kind": 0,
+                "min": 1
               }
             }
           },
@@ -46,19 +37,10 @@ exports[`mcdoc runtime checker > Bounds<int @ 1..> type Bounds<T> = struct { min
               }
             },
             "type": {
-              "kind": "mapped",
-              "child": {
-                "kind": "reference",
-                "path": "::test::T"
-              },
-              "mapping": {
-                "::test::T": {
-                  "kind": "int",
-                  "valueRange": {
-                    "kind": 0,
-                    "min": 1
-                  }
-                }
+              "kind": "int",
+              "valueRange": {
+                "kind": 0,
+                "min": 1
               }
             }
           }
@@ -173,19 +155,10 @@ exports[`mcdoc runtime checker > Bounds<int @ 1..> type Bounds<T> = struct { min
               }
             },
             "type": {
-              "kind": "mapped",
-              "child": {
-                "kind": "reference",
-                "path": "::test::T"
-              },
-              "mapping": {
-                "::test::T": {
-                  "kind": "int",
-                  "valueRange": {
-                    "kind": 0,
-                    "min": 1
-                  }
-                }
+              "kind": "int",
+              "valueRange": {
+                "kind": 0,
+                "min": 1
               }
             }
           },
@@ -199,19 +172,10 @@ exports[`mcdoc runtime checker > Bounds<int @ 1..> type Bounds<T> = struct { min
               }
             },
             "type": {
-              "kind": "mapped",
-              "child": {
-                "kind": "reference",
-                "path": "::test::T"
-              },
-              "mapping": {
-                "::test::T": {
-                  "kind": "int",
-                  "valueRange": {
-                    "kind": 0,
-                    "min": 1
-                  }
-                }
+              "kind": "int",
+              "valueRange": {
+                "kind": 0,
+                "min": 1
               }
             }
           }
@@ -308,19 +272,10 @@ exports[`mcdoc runtime checker > Bounds<int @ 1..> type Bounds<T> = struct { min
               }
             },
             "type": {
-              "kind": "mapped",
-              "child": {
-                "kind": "reference",
-                "path": "::test::T"
-              },
-              "mapping": {
-                "::test::T": {
-                  "kind": "int",
-                  "valueRange": {
-                    "kind": 0,
-                    "min": 1
-                  }
-                }
+              "kind": "int",
+              "valueRange": {
+                "kind": 0,
+                "min": 1
               }
             }
           },
@@ -334,20 +289,207 @@ exports[`mcdoc runtime checker > Bounds<int @ 1..> type Bounds<T> = struct { min
               }
             },
             "type": {
-              "kind": "mapped",
-              "child": {
-                "kind": "reference",
-                "path": "::test::T"
-              },
-              "mapping": {
-                "::test::T": {
-                  "kind": "int",
-                  "valueRange": {
-                    "kind": 0,
-                    "min": 1
-                  }
-                }
+              "kind": "int",
+              "valueRange": {
+                "kind": 0,
+                "min": 1
               }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+`;
+
+exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct { [T]: int } > with value {\"minecraft:test\":5} 1`] = `
+{
+  "errors": [],
+  "typeAttachments": [
+    {
+      "node": {
+        "minecraft:test": 5
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "string",
+              "attributes": [
+                {
+                  "name": "id"
+                }
+              ]
+            },
+            "type": {
+              "kind": "int"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": 5,
+      "definition": {
+        "kind": "int"
+      }
+    },
+    {
+      "node": "minecraft:test",
+      "definition": {
+        "kind": "string",
+        "attributes": [
+          {
+            "name": "id"
+          }
+        ]
+      }
+    }
+  ]
+}
+`;
+
+exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct { [T]: int } > with value {\"test\":5} 1`] = `
+{
+  "errors": [],
+  "typeAttachments": [
+    {
+      "node": {
+        "test": 5
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "string",
+              "attributes": [
+                {
+                  "name": "id"
+                }
+              ]
+            },
+            "type": {
+              "kind": "int"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": 5,
+      "definition": {
+        "kind": "int"
+      }
+    },
+    {
+      "node": "test",
+      "definition": {
+        "kind": "string",
+        "attributes": [
+          {
+            "name": "id"
+          }
+        ]
+      }
+    }
+  ]
+}
+`;
+
+exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct { [T]: int } > with value {\"test\":\"abc\"} 1`] = `
+{
+  "errors": [
+    {
+      "kind": "type_mismatch",
+      "node": {
+        "originalNode": "abc",
+        "inferredType": {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "abc"
+          }
+        }
+      },
+      "expected": [
+        {
+          "kind": "int"
+        }
+      ]
+    }
+  ],
+  "typeAttachments": [
+    {
+      "node": {
+        "test": "abc"
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "string",
+              "attributes": [
+                {
+                  "name": "id"
+                }
+              ]
+            },
+            "type": {
+              "kind": "int"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": "abc",
+      "definition": {
+        "kind": "int"
+      }
+    },
+    {
+      "node": "test",
+      "definition": {
+        "kind": "string",
+        "attributes": [
+          {
+            "name": "id"
+          }
+        ]
+      }
+    }
+  ]
+}
+`;
+
+exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct { [T]: int } > with value {} 1`] = `
+{
+  "errors": [],
+  "typeAttachments": [
+    {
+      "node": {},
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "string",
+              "attributes": [
+                {
+                  "name": "id"
+                }
+              ]
+            },
+            "type": {
+              "kind": "int"
             }
           }
         ]
@@ -386,27 +528,9 @@ exports[`mcdoc runtime checker > Outer<string> type Inner<B> = struct { bar: B }
                 }
               },
               "type": {
-                "kind": "mapped",
-                "child": {
-                  "kind": "reference",
-                  "path": "::test::B"
-                },
-                "mapping": {
-                  "::test::B": {
-                    "kind": "list",
-                    "item": {
-                      "kind": "mapped",
-                      "child": {
-                        "kind": "reference",
-                        "path": "::test::A"
-                      },
-                      "mapping": {
-                        "::test::A": {
-                          "kind": "string"
-                        }
-                      }
-                    }
-                  }
+                "kind": "list",
+                "item": {
+                  "kind": "string"
                 }
               }
             }
@@ -433,28 +557,19 @@ exports[`mcdoc runtime checker > Outer<string> type Inner<B> = struct { bar: B }
               }
             },
             "type": {
-              "kind": "mapped",
+              "kind": "concrete",
               "child": {
-                "kind": "concrete",
-                "child": {
-                  "kind": "reference",
-                  "path": "::test::Inner"
-                },
-                "typeArgs": [
-                  {
-                    "kind": "list",
-                    "item": {
-                      "kind": "reference",
-                      "path": "::test::A"
-                    }
-                  }
-                ]
+                "kind": "reference",
+                "path": "::test::Inner"
               },
-              "mapping": {
-                "::test::A": {
-                  "kind": "string"
+              "typeArgs": [
+                {
+                  "kind": "list",
+                  "item": {
+                    "kind": "string"
+                  }
                 }
-              }
+              ]
             }
           }
         ]
@@ -475,27 +590,9 @@ exports[`mcdoc runtime checker > Outer<string> type Inner<B> = struct { bar: B }
               }
             },
             "type": {
-              "kind": "mapped",
-              "child": {
-                "kind": "reference",
-                "path": "::test::B"
-              },
-              "mapping": {
-                "::test::B": {
-                  "kind": "list",
-                  "item": {
-                    "kind": "mapped",
-                    "child": {
-                      "kind": "reference",
-                      "path": "::test::A"
-                    },
-                    "mapping": {
-                      "::test::A": {
-                        "kind": "string"
-                      }
-                    }
-                  }
-                }
+              "kind": "list",
+              "item": {
+                "kind": "string"
               }
             }
           }
@@ -560,28 +657,19 @@ exports[`mcdoc runtime checker > Outer<string> type Inner<B> = struct { bar: B }
               }
             },
             "type": {
-              "kind": "mapped",
+              "kind": "concrete",
               "child": {
-                "kind": "concrete",
-                "child": {
-                  "kind": "reference",
-                  "path": "::test::Inner"
-                },
-                "typeArgs": [
-                  {
-                    "kind": "list",
-                    "item": {
-                      "kind": "reference",
-                      "path": "::test::A"
-                    }
-                  }
-                ]
+                "kind": "reference",
+                "path": "::test::Inner"
               },
-              "mapping": {
-                "::test::A": {
-                  "kind": "string"
+              "typeArgs": [
+                {
+                  "kind": "list",
+                  "item": {
+                    "kind": "string"
+                  }
                 }
-              }
+              ]
             }
           }
         ]
@@ -606,27 +694,9 @@ exports[`mcdoc runtime checker > Outer<string> type Inner<B> = struct { bar: B }
               }
             },
             "type": {
-              "kind": "mapped",
-              "child": {
-                "kind": "reference",
-                "path": "::test::B"
-              },
-              "mapping": {
-                "::test::B": {
-                  "kind": "list",
-                  "item": {
-                    "kind": "mapped",
-                    "child": {
-                      "kind": "reference",
-                      "path": "::test::A"
-                    },
-                    "mapping": {
-                      "::test::A": {
-                        "kind": "string"
-                      }
-                    }
-                  }
-                }
+              "kind": "list",
+              "item": {
+                "kind": "string"
               }
             }
           }
@@ -650,16 +720,7 @@ exports[`mcdoc runtime checker > Outer<string> type Inner<B> = struct { bar: B }
       "definition": {
         "kind": "list",
         "item": {
-          "kind": "mapped",
-          "child": {
-            "kind": "reference",
-            "path": "::test::A"
-          },
-          "mapping": {
-            "::test::A": {
-              "kind": "string"
-            }
-          }
+          "kind": "string"
         }
       }
     },
@@ -708,28 +769,19 @@ exports[`mcdoc runtime checker > Outer<string> type Inner<B> = struct { bar: B }
               }
             },
             "type": {
-              "kind": "mapped",
+              "kind": "concrete",
               "child": {
-                "kind": "concrete",
-                "child": {
-                  "kind": "reference",
-                  "path": "::test::Inner"
-                },
-                "typeArgs": [
-                  {
-                    "kind": "list",
-                    "item": {
-                      "kind": "reference",
-                      "path": "::test::A"
-                    }
-                  }
-                ]
+                "kind": "reference",
+                "path": "::test::Inner"
               },
-              "mapping": {
-                "::test::A": {
-                  "kind": "string"
+              "typeArgs": [
+                {
+                  "kind": "list",
+                  "item": {
+                    "kind": "string"
+                  }
                 }
-              }
+              ]
             }
           }
         ]
@@ -754,27 +806,9 @@ exports[`mcdoc runtime checker > Outer<string> type Inner<B> = struct { bar: B }
               }
             },
             "type": {
-              "kind": "mapped",
-              "child": {
-                "kind": "reference",
-                "path": "::test::B"
-              },
-              "mapping": {
-                "::test::B": {
-                  "kind": "list",
-                  "item": {
-                    "kind": "mapped",
-                    "child": {
-                      "kind": "reference",
-                      "path": "::test::A"
-                    },
-                    "mapping": {
-                      "::test::A": {
-                        "kind": "string"
-                      }
-                    }
-                  }
-                }
+              "kind": "list",
+              "item": {
+                "kind": "string"
               }
             }
           }
@@ -798,16 +832,7 @@ exports[`mcdoc runtime checker > Outer<string> type Inner<B> = struct { bar: B }
       "definition": {
         "kind": "list",
         "item": {
-          "kind": "mapped",
-          "child": {
-            "kind": "reference",
-            "path": "::test::A"
-          },
-          "mapping": {
-            "::test::A": {
-              "kind": "string"
-            }
-          }
+          "kind": "string"
         }
       }
     },
@@ -850,16 +875,7 @@ exports[`mcdoc runtime checker > Outer<string> type Inner<B> = struct { bar: B }
         {
           "kind": "list",
           "item": {
-            "kind": "mapped",
-            "child": {
-              "kind": "reference",
-              "path": "::test::A"
-            },
-            "mapping": {
-              "::test::A": {
-                "kind": "string"
-              }
-            }
+            "kind": "string"
           }
         }
       ]
@@ -885,28 +901,19 @@ exports[`mcdoc runtime checker > Outer<string> type Inner<B> = struct { bar: B }
               }
             },
             "type": {
-              "kind": "mapped",
+              "kind": "concrete",
               "child": {
-                "kind": "concrete",
-                "child": {
-                  "kind": "reference",
-                  "path": "::test::Inner"
-                },
-                "typeArgs": [
-                  {
-                    "kind": "list",
-                    "item": {
-                      "kind": "reference",
-                      "path": "::test::A"
-                    }
-                  }
-                ]
+                "kind": "reference",
+                "path": "::test::Inner"
               },
-              "mapping": {
-                "::test::A": {
-                  "kind": "string"
+              "typeArgs": [
+                {
+                  "kind": "list",
+                  "item": {
+                    "kind": "string"
+                  }
                 }
-              }
+              ]
             }
           }
         ]
@@ -929,27 +936,9 @@ exports[`mcdoc runtime checker > Outer<string> type Inner<B> = struct { bar: B }
               }
             },
             "type": {
-              "kind": "mapped",
-              "child": {
-                "kind": "reference",
-                "path": "::test::B"
-              },
-              "mapping": {
-                "::test::B": {
-                  "kind": "list",
-                  "item": {
-                    "kind": "mapped",
-                    "child": {
-                      "kind": "reference",
-                      "path": "::test::A"
-                    },
-                    "mapping": {
-                      "::test::A": {
-                        "kind": "string"
-                      }
-                    }
-                  }
-                }
+              "kind": "list",
+              "item": {
+                "kind": "string"
               }
             }
           }
@@ -971,16 +960,7 @@ exports[`mcdoc runtime checker > Outer<string> type Inner<B> = struct { bar: B }
       "definition": {
         "kind": "list",
         "item": {
-          "kind": "mapped",
-          "child": {
-            "kind": "reference",
-            "path": "::test::A"
-          },
-          "mapping": {
-            "::test::A": {
-              "kind": "string"
-            }
-          }
+          "kind": "string"
         }
       }
     },
@@ -1020,16 +1000,7 @@ exports[`mcdoc runtime checker > Tag<string> type Tag<V> = (V | [V]) > with valu
         {
           "kind": "list",
           "item": {
-            "kind": "mapped",
-            "child": {
-              "kind": "reference",
-              "path": "::test::V"
-            },
-            "mapping": {
-              "::test::V": {
-                "kind": "string"
-              }
-            }
+            "kind": "string"
           }
         }
       ]
@@ -1047,16 +1018,7 @@ exports[`mcdoc runtime checker > Tag<string> type Tag<V> = (V | [V]) > with valu
           {
             "kind": "list",
             "item": {
-              "kind": "mapped",
-              "child": {
-                "kind": "reference",
-                "path": "::test::V"
-              },
-              "mapping": {
-                "::test::V": {
-                  "kind": "string"
-                }
-              }
+              "kind": "string"
             }
           }
         ]
@@ -1096,16 +1058,7 @@ exports[`mcdoc runtime checker > Tag<string> type Tag<V> = (V | [V]) > with valu
       "definition": {
         "kind": "list",
         "item": {
-          "kind": "mapped",
-          "child": {
-            "kind": "reference",
-            "path": "::test::V"
-          },
-          "mapping": {
-            "::test::V": {
-              "kind": "string"
-            }
-          }
+          "kind": "string"
         }
       }
     },
@@ -1130,16 +1083,7 @@ exports[`mcdoc runtime checker > Tag<string> type Tag<V> = (V | [V]) > with valu
       "definition": {
         "kind": "list",
         "item": {
-          "kind": "mapped",
-          "child": {
-            "kind": "reference",
-            "path": "::test::V"
-          },
-          "mapping": {
-            "::test::V": {
-              "kind": "string"
-            }
-          }
+          "kind": "string"
         }
       }
     },
@@ -1162,16 +1106,7 @@ exports[`mcdoc runtime checker > Tag<string> type Tag<V> = (V | [V]) > with valu
       "definition": {
         "kind": "list",
         "item": {
-          "kind": "mapped",
-          "child": {
-            "kind": "reference",
-            "path": "::test::V"
-          },
-          "mapping": {
-            "::test::V": {
-              "kind": "string"
-            }
-          }
+          "kind": "string"
         }
       }
     }
@@ -1206,27 +1141,10 @@ exports[`mcdoc runtime checker > Tag<string> type Tag<V> = [int, V] > with value
         "kind": "tuple",
         "items": [
           {
-            "kind": "mapped",
-            "child": {
-              "kind": "int"
-            },
-            "mapping": {
-              "::test::V": {
-                "kind": "string"
-              }
-            }
+            "kind": "int"
           },
           {
-            "kind": "mapped",
-            "child": {
-              "kind": "reference",
-              "path": "::test::V"
-            },
-            "mapping": {
-              "::test::V": {
-                "kind": "string"
-              }
-            }
+            "kind": "string"
           }
         ]
       }
@@ -1281,27 +1199,10 @@ exports[`mcdoc runtime checker > Tag<string> type Tag<V> = [int, V] > with value
         "kind": "tuple",
         "items": [
           {
-            "kind": "mapped",
-            "child": {
-              "kind": "int"
-            },
-            "mapping": {
-              "::test::V": {
-                "kind": "string"
-              }
-            }
+            "kind": "int"
           },
           {
-            "kind": "mapped",
-            "child": {
-              "kind": "reference",
-              "path": "::test::V"
-            },
-            "mapping": {
-              "::test::V": {
-                "kind": "string"
-              }
-            }
+            "kind": "string"
           }
         ]
       }
@@ -1348,27 +1249,10 @@ exports[`mcdoc runtime checker > Tag<string> type Tag<V> = [int, V] > with value
         "kind": "tuple",
         "items": [
           {
-            "kind": "mapped",
-            "child": {
-              "kind": "int"
-            },
-            "mapping": {
-              "::test::V": {
-                "kind": "string"
-              }
-            }
+            "kind": "int"
           },
           {
-            "kind": "mapped",
-            "child": {
-              "kind": "reference",
-              "path": "::test::V"
-            },
-            "mapping": {
-              "::test::V": {
-                "kind": "string"
-              }
-            }
+            "kind": "string"
           }
         ]
       }
@@ -1421,27 +1305,10 @@ exports[`mcdoc runtime checker > Tag<string> type Tag<V> = [int, V] > with value
         "kind": "tuple",
         "items": [
           {
-            "kind": "mapped",
-            "child": {
-              "kind": "int"
-            },
-            "mapping": {
-              "::test::V": {
-                "kind": "string"
-              }
-            }
+            "kind": "int"
           },
           {
-            "kind": "mapped",
-            "child": {
-              "kind": "reference",
-              "path": "::test::V"
-            },
-            "mapping": {
-              "::test::V": {
-                "kind": "string"
-              }
-            }
+            "kind": "string"
           }
         ]
       }
@@ -1482,27 +1349,10 @@ exports[`mcdoc runtime checker > Tag<string> type Tag<V> = [int, V] > with value
           "kind": "tuple",
           "items": [
             {
-              "kind": "mapped",
-              "child": {
-                "kind": "int"
-              },
-              "mapping": {
-                "::test::V": {
-                  "kind": "string"
-                }
-              }
+              "kind": "int"
             },
             {
-              "kind": "mapped",
-              "child": {
-                "kind": "reference",
-                "path": "::test::V"
-              },
-              "mapping": {
-                "::test::V": {
-                  "kind": "string"
-                }
-              }
+              "kind": "string"
             }
           ]
         }
@@ -1516,27 +1366,10 @@ exports[`mcdoc runtime checker > Tag<string> type Tag<V> = [int, V] > with value
         "kind": "tuple",
         "items": [
           {
-            "kind": "mapped",
-            "child": {
-              "kind": "int"
-            },
-            "mapping": {
-              "::test::V": {
-                "kind": "string"
-              }
-            }
+            "kind": "int"
           },
           {
-            "kind": "mapped",
-            "child": {
-              "kind": "reference",
-              "path": "::test::V"
-            },
-            "mapping": {
-              "::test::V": {
-                "kind": "string"
-              }
-            }
+            "kind": "string"
           }
         ]
       }
