@@ -271,12 +271,6 @@ export interface ConcreteType extends McdocBaseType {
 	typeArgs: McdocType[]
 }
 
-export interface MappedType extends McdocBaseType {
-	kind: 'mapped'
-	child: McdocType
-	mapping: { [path: string]: McdocType }
-}
-
 export const EmptyUnion: UnionType<never> = Object.freeze({ kind: 'union', members: [] })
 export function createEmptyUnion(attributes?: Attributes): UnionType<never> {
 	return {
@@ -431,7 +425,6 @@ export type McdocType =
 	| IndexedType
 	| TemplateType
 	| ConcreteType
-	| MappedType
 export namespace McdocType {
 	export function equals(a: McdocType, b: McdocType): boolean {
 		if (a.kind !== b.kind) {
@@ -554,22 +547,6 @@ export namespace McdocType {
 					return false
 				}
 				return ParallelIndices.equals(a.parallelIndices, (b as IndexedType).parallelIndices)
-			case 'mapped':
-				if (
-					Object.keys(a.mapping).length !== Object.keys((b as MappedType).mapping).length
-				) {
-					return false
-				}
-				for (const kvp of Object.entries(a.mapping)) {
-					const other = (b as MappedType).mapping[kvp[0]]
-					if (!other) {
-						return false
-					}
-					if (!equals(kvp[1], other)) {
-						return false
-					}
-				}
-				return equals(a.child, (b as MappedType).child)
 			default:
 				return true
 		}
@@ -658,9 +635,6 @@ export namespace McdocType {
 				break
 			case 'long_array':
 				typeString = `long${rangeToString(type.valueRange)}[]${rangeToString(type.lengthRange)}`
-				break
-			case 'mapped':
-				typeString = toString(type.child)
 				break
 			case 'reference':
 				typeString = type.path ?? '<unknown_reference>'

@@ -12,7 +12,6 @@ import type {
 	ListType,
 	LiteralType,
 	LongType,
-	MappedType,
 	NumericType,
 	ParallelIndices,
 	PrimitiveArrayType,
@@ -794,7 +793,6 @@ export interface SimplifyContext<T> {
 	ctx: McdocCheckerContext<T>
 	isMember?: boolean
 	typeArgs?: SimplifiedMcdocType[]
-	typeMapping?: { [path: string]: SimplifiedMcdocType }
 }
 export interface SimplifyResult<T extends SimplifiedMcdocType> {
 	typeDef: T
@@ -834,18 +832,12 @@ export function simplify<T>(
 			return wrap(simplifyUnion(typeDef, context))
 		case 'struct':
 			return wrap(simplifyStruct(typeDef, context))
-		case 'list':
-			return wrap(simplifyList(typeDef, context))
-		case 'tuple':
-			return wrap(simplifyTuple(typeDef, context))
 		case 'enum':
 			return wrap(simplifyEnum(typeDef, context))
 		case 'concrete':
 			return wrap(simplifyConcrete(typeDef, context))
 		case 'template':
 			return wrap(simplifyTemplate(typeDef, context))
-		case 'mapped':
-			return wrap(simplifyMapped(typeDef, context))
 		default:
 			return wrap({ typeDef })
 	}
@@ -859,10 +851,6 @@ function simplifyReference<T>(
 		// TODO when does this happen?
 		context.ctx.logger.warn(`Tried to access empty reference`)
 		return { typeDef: { kind: 'union', members: [] } }
-	}
-	const mapped = context.typeMapping?.[typeDef.path]
-	if (mapped) {
-		return { typeDef: mapped, dynamicData: true }
 	}
 	// TODO Probably need to keep original symbol around in some way to support "go to definition"
 	const symbol = context.ctx.symbols.query(context.ctx.doc, 'mcdoc', typeDef.path)
@@ -1197,23 +1185,7 @@ function simplifyStruct<T>(
 				}
 				structKey = simplifiedKeyResult.typeDef
 			}
-			let mappedField: StructTypePairField
-			if (context.typeMapping) {
-				mappedField = {
-					...field,
-					type: {
-						kind: 'mapped',
-						child: field.type,
-						mapping: context.typeMapping,
-					} satisfies McdocType,
-				}
-				// Don't cache mapped field data
-				// TODO find a better way to handle mapped types with caching
-				dynamicData = true
-			} else {
-				mappedField = field
-			}
-			addField(structKey, mappedField)
+			addField(structKey, field)
 		} else {
 			const simplifiedSpread = simplify(field.type, {
 				...context,
@@ -1237,40 +1209,40 @@ function simplifyStruct<T>(
 	}
 }
 
-function simplifyList<T>(typeDef: ListType, context: SimplifyContext<T>): SimplifyResult<ListType> {
-	if (!context.typeMapping) {
-		return { typeDef }
-	}
-	return {
-		typeDef: {
-			...typeDef,
-			item: { kind: 'mapped', child: typeDef.item, mapping: context.typeMapping },
-		},
-		// Don't cache mapped field data
-		// TODO find a better way to handle mapped types with caching
-		dynamicData: true,
-	}
-}
+function applyTypeMapping<T>(child: McdocType, typeMapping: Record<string, McdocType>): McdocType {
+	switch (child.kind) {
+		case 'reference':
+			if (!child.path) {
+				return child
+			}
+			const mapped = typeMapping[child.path]
+			if (mapped) {
+				return mapped
+			}
+			return child
 
-function simplifyTuple<T>(
-	typeDef: TupleType,
-	context: SimplifyContext<T>,
-): SimplifyResult<TupleType> {
-	if (!context.typeMapping) {
-		return { typeDef }
-	}
-	return {
-		typeDef: {
-			...typeDef,
-			items: typeDef.items.map(item => ({
-				kind: 'mapped',
-				child: item,
-				mapping: context.typeMapping!,
-			})),
-		},
-		// Don't cache mapped field data
-		// TODO find a better way to handle mapped types with caching
-		dynamicData: true,
+		case 'struct':
+			return {
+				...child,
+				fields: child.fields.map(f => ({ ...f, type: applyTypeMapping(f.type, typeMapping) })),
+			}
+
+		case 'union':
+			return { ...child, members: child.members.map(m => applyTypeMapping(m, typeMapping)) }
+
+		case 'list':
+			return { ...child, item: applyTypeMapping(child.item, typeMapping) }
+		case 'tuple':
+			return { ...child, items: child.items.map(i => applyTypeMapping(i, typeMapping)) }
+		case 'concrete':
+			return {
+				...child,
+				typeArgs: child.typeArgs.map(arg => applyTypeMapping(arg, typeMapping)),
+			}
+		case 'indexed':
+			return { ...child, child: applyTypeMapping(child.child, typeMapping) }
+		default:
+			return child
 	}
 }
 
@@ -1315,28 +1287,10 @@ function simplifyTemplate<T>(
 		const arg = context.typeArgs?.[i] ?? { kind: 'union', members: [] }
 		return [param.path, arg]
 	}))
-	return simplify(typeDef.child, { ...context, typeArgs: [], typeMapping: mapping })
-}
-
-function simplifyMapped<T>(
-	typeDef: MappedType,
-	context: SimplifyContext<T>,
-): SimplifyResult<SimplifiedMcdocType> {
-	let dynamicData = false
-	// Mapped types that were created in simplify are always simplified
-	// types already, in which case this will be a cheap operation, but
-	// this is necessary for type safety
-	const simplifiedMapping = Object.fromEntries(
-		Object.entries(typeDef.mapping).map(([path, param]) => {
-			const ans = simplify(param, context)
-			if (ans.dynamicData) {
-				dynamicData = true
-			}
-			return [path, ans.typeDef]
-		}),
-	)
-	const ans = simplify(typeDef.child, { ...context, typeMapping: simplifiedMapping })
-	return { typeDef: ans.typeDef, dynamicData: dynamicData || ans.dynamicData }
+	return {
+		...simplify(applyTypeMapping(typeDef.child, mapping), { ...context, typeArgs: [] }),
+		dynamicData: true,
+	}
 }
 
 function getValueType(
