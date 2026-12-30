@@ -4,8 +4,8 @@ import { arrayToMessage, localeQuote, localize } from '@spyglassmc/locales'
 import { RangeKind } from '../../node/index.js'
 import { McdocType, NumericRange } from '../../type/index.js'
 import type {
-	CheckerTreeDefinitionGroupNode,
-	CheckerTreeDefinitionNode,
+	CheckerTreeDefinition,
+	CheckerTreeSimplifiedDefinitionChildNode,
 	CheckerTreeNode,
 	ErrorReporter,
 	RuntimeNode,
@@ -110,19 +110,19 @@ export namespace TypeMismatchError {
 }
 
 export interface ErrorCondensingDefinition<T> {
-	definition: CheckerTreeDefinitionNode<T>
+	definition: CheckerTreeSimplifiedDefinitionChildNode<T>
 	errors: McdocRuntimeError<T>[]
 }
 
 export function condenseAndPropagate<T>(
-	definitionGroup: CheckerTreeDefinitionGroupNode<T>,
+	definitionGroup: CheckerTreeDefinition<T>,
 	definitionErrors: ErrorCondensingDefinition<T>[],
 ) {
 	const queue = [{ node: definitionGroup, errorsOnLayer: definitionErrors, depth: 0 }]
 	while (queue.length) {
 		const { node, errorsOnLayer, depth } = queue.shift()!
 
-		const stillValidDefinitions: CheckerTreeDefinitionNode<T>[] = []
+		const stillValidDefinitions: CheckerTreeSimplifiedDefinitionChildNode<T>[] = []
 		const { definitions, condensedErrors } = condenseErrorsAndFilterSiblings(
 			errorsOnLayer,
 		)
@@ -131,23 +131,23 @@ export function condenseAndPropagate<T>(
 
 		node.condensedErrors.push(condensedErrors)
 
-		if (node.validDefinitions.length !== stillValidDefinitions.length) {
+		if (node.simplifiedChildDefinitions.length !== stillValidDefinitions.length) {
 			filterChildDefinitions(
-				node.validDefinitions.filter(d => !stillValidDefinitions.includes(d)),
+				node.simplifiedChildDefinitions.filter(d => !stillValidDefinitions.includes(d)),
 				node.runtimeNode.children,
 			)
-			node.validDefinitions = stillValidDefinitions
+			node.simplifiedChildDefinitions = stillValidDefinitions
 		}
 
 		const parents = node.parents
 			.filter(parent => {
-				const lastDefWithNode = parent.groupNode.validDefinitions
+				const lastDefWithNode = parent.parent.simplifiedChildDefinitions
 					.findLast(d => d.children.includes(node))
 				if (lastDefWithNode !== parent) {
 					// Wait for last definition that leads to this parent
 					return false
 				}
-				const lastChild = parent.groupNode.validDefinitions
+				const lastChild = parent.parent.simplifiedChildDefinitions
 					.flatMap(d => d.children)
 					.findLast(v => {
 						if (v.condensedErrors.length > depth) {
@@ -156,7 +156,7 @@ export function condenseAndPropagate<T>(
 
 						let children = [v]
 						for (let i = 0; i < depth; i++) {
-							children = children.flatMap(v => v.validDefinitions).flatMap(v => v.children)
+							children = children.flatMap(v => v.simplifiedChildDefinitions).flatMap(v => v.children)
 						}
 						return children.length > 0
 					})
@@ -168,9 +168,9 @@ export function condenseAndPropagate<T>(
 				return true
 			})
 			.map(parent => ({
-				node: parent.groupNode,
+				node: parent.parent,
 				depth: depth + 1,
-				errorsOnLayer: parent.groupNode.validDefinitions
+				errorsOnLayer: parent.parent.simplifiedChildDefinitions
 					.flatMap(d => ({
 						definition: d,
 						errors: d.children
@@ -187,19 +187,19 @@ export function condenseAndPropagate<T>(
 }
 
 function filterChildDefinitions<T>(
-	removedDefs: CheckerTreeDefinitionNode<T>[],
+	removedDefs: CheckerTreeSimplifiedDefinitionChildNode<T>[],
 	children: CheckerTreeNode<T>[],
 ) {
 	for (const child of children) {
 		for (const childValue of child.possibleValues) {
-			const removedChildDefs: CheckerTreeDefinitionNode<T>[] = []
+			const removedChildDefs: CheckerTreeSimplifiedDefinitionChildNode<T>[] = []
 
-			for (let i = 0; i < childValue.definitionsByParent.length; i++) {
-				const definitionGroup = childValue.definitionsByParent[i]
+			for (let i = 0; i < childValue.definitions.length; i++) {
+				const definitionGroup = childValue.definitions[i]
 				definitionGroup.parents = definitionGroup.parents.filter(p => !removedDefs.includes(p))
 				if (definitionGroup.parents.length === 0) {
-					removedChildDefs.push(...definitionGroup.validDefinitions)
-					childValue.definitionsByParent.splice(i, 1)
+					removedChildDefs.push(...definitionGroup.simplifiedChildDefinitions)
+					childValue.definitions.splice(i, 1)
 					i--
 				}
 			}
@@ -215,7 +215,7 @@ function filterChildDefinitions<T>(
 }
 
 function condenseErrorsAndFilterSiblings<T>(definitions: ErrorCondensingDefinition<T>[]): {
-	definitions: CheckerTreeDefinitionNode<T>[]
+	definitions: CheckerTreeSimplifiedDefinitionChildNode<T>[]
 	condensedErrors: McdocRuntimeError<T>[]
 } {
 	if (definitions.length === 0) {

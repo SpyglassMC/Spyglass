@@ -147,7 +147,7 @@ export function isAssignable(
 		entryNode: node,
 		node: { originalNode: v, inferredType: v },
 		children: [],
-		definitionsByParent: [],
+		definitions: [],
 	}))
 
 	// TODO add bail option to allow checking logic to bail on first error
@@ -172,24 +172,24 @@ export interface CheckerTreeRuntimeNode<T> {
 	children: CheckerTreeNode<T>[]
 	node: RuntimeNode<T>
 
-	definitionsByParent: CheckerTreeDefinitionGroupNode<T>[]
+	definitions: CheckerTreeDefinition<T>[]
 }
 
-export interface CheckerTreeDefinitionGroupNode<T> {
-	parents: CheckerTreeDefinitionNode<T>[]
+export interface CheckerTreeDefinition<T> {
+	parents: CheckerTreeSimplifiedDefinitionChildNode<T>[]
 	runtimeNode: CheckerTreeRuntimeNode<T>
 	condensedErrors: McdocRuntimeError<T>[][]
 
 	desc?: string
 	keyDefinition: SimplifiedMcdocTypeNoUnion | undefined
 	originalTypeDef: McdocType
-	validDefinitions: CheckerTreeDefinitionNode<T>[]
+	simplifiedChildDefinitions: CheckerTreeSimplifiedDefinitionChildNode<T>[]
 }
 
-export interface CheckerTreeDefinitionNode<T> {
-	groupNode: CheckerTreeDefinitionGroupNode<T>
+export interface CheckerTreeSimplifiedDefinitionChildNode<T> {
+	parent: CheckerTreeDefinition<T>
 	typeDef: SimplifiedMcdocTypeNoUnion
-	children: CheckerTreeDefinitionGroupNode<T>[]
+	children: CheckerTreeDefinition<T>[]
 }
 
 export function typeDefinition<T>(
@@ -205,7 +205,7 @@ export function typeDefinition<T>(
 	rootNode.possibleValues = runtimeValues.map(n => ({
 		node: n,
 		entryNode: rootNode,
-		definitionsByParent: [],
+		definitions: [],
 		children: [],
 	}))
 	for (const value of rootNode.possibleValues) {
@@ -221,16 +221,16 @@ export function typeDefinition<T>(
 			validRootDefinitions.push({ kind: 'any' })
 		}
 
-		value.definitionsByParent = [{
+		value.definitions = [{
 			parents: [],
 			keyDefinition: undefined,
 			runtimeNode: value,
 			originalTypeDef: typeDef,
 			condensedErrors: [],
-			validDefinitions: [],
+			simplifiedChildDefinitions: [],
 		}]
-		value.definitionsByParent[0].validDefinitions = validRootDefinitions.map(d => ({
-			groupNode: value.definitionsByParent[0],
+		value.definitions[0].simplifiedChildDefinitions = validRootDefinitions.map(d => ({
+			parent: value.definitions[0],
 			typeDef: d,
 			children: [],
 		}))
@@ -253,7 +253,7 @@ export function typeDefinition<T>(
 				ans.possibleValues = (Array.isArray(c) ? c : c.possibleValues).map(v => ({
 					entryNode: ans,
 					node: v,
-					definitionsByParent: [],
+					definitions: [],
 					condensedErrors: [],
 					children: [],
 				}))
@@ -261,10 +261,10 @@ export function typeDefinition<T>(
 				return ans
 			})
 
-			for (const definitionGroup of value.definitionsByParent) {
+			for (const definitionGroup of value.definitions) {
 				const definitionErrors: ErrorCondensingDefinition<T>[] = []
 
-				if (definitionGroup.validDefinitions.length === 0) {
+				if (definitionGroup.simplifiedChildDefinitions.length === 0) {
 					// nothing can be assigned to an empty union
 					definitionGroup.condensedErrors = [[{
 						kind: 'type_mismatch',
@@ -273,7 +273,7 @@ export function typeDefinition<T>(
 					}]]
 				}
 
-				for (const def of definitionGroup.validDefinitions) {
+				for (const def of definitionGroup.simplifiedChildDefinitions) {
 					const { errors, childDefinitions } = checkShallowly(
 						value.node,
 						inferredSimplified,
@@ -289,7 +289,7 @@ export function typeDefinition<T>(
 						}
 						const child = value.children[i]
 						const existingDef = child.possibleValues.length > 0
-							? child.possibleValues[0].definitionsByParent
+							? child.possibleValues[0].definitions
 								.find(
 									d =>
 										(d.keyDefinition === undefined || childDef.keyType === undefined
@@ -312,25 +312,25 @@ export function typeDefinition<T>(
 							// This will currently lead to a stack overflow error when e.g. comparing two
 							// text component definitions
 							const simplified = simplify(childDef.type, { ctx, node: childValue }).typeDef
-							const childDefinitionGroup: CheckerTreeDefinitionGroupNode<T> = {
+							const childDefinitionGroup: CheckerTreeDefinition<T> = {
 								parents: [def],
 								runtimeNode: childValue,
 								keyDefinition: childDef.keyType,
 								originalTypeDef: childDef.type,
-								validDefinitions: [],
+								simplifiedChildDefinitions: [],
 								condensedErrors: [],
 								desc: childDef.desc,
 							}
-							childDefinitionGroup.validDefinitions =
+							childDefinitionGroup.simplifiedChildDefinitions =
 								(simplified.kind === 'union' ? simplified.members : [simplified])
 									.map(
 										d => ({
-											groupNode: childDefinitionGroup,
+											parent: childDefinitionGroup,
 											typeDef: d,
 											children: [],
 										}),
 									)
-							childValue.definitionsByParent.push(childDefinitionGroup)
+							childValue.definitions.push(childDefinitionGroup)
 							def.children.push(childDefinitionGroup)
 						}
 					}
@@ -350,7 +350,7 @@ export function typeDefinition<T>(
 
 	for (
 		const error of rootNode.possibleValues
-			.flatMap(v => v.definitionsByParent)
+			.flatMap(v => v.definitions)
 			.flatMap(d => d.condensedErrors)
 			.flat()
 	) {
@@ -361,9 +361,9 @@ export function typeDefinition<T>(
 }
 
 function attachTypeInfo<T>(node: CheckerTreeRuntimeNode<T>, ctx: McdocCheckerContext<T>) {
-	const definitions = node.definitionsByParent.flatMap(d => d.validDefinitions)
+	const definitions = node.definitions.flatMap(d => d.simplifiedChildDefinitions)
 	if (definitions.length === 1) {
-		const { typeDef, groupNode } = definitions[0]
+		const { typeDef, parent: groupNode } = definitions[0]
 		ctx.attachTypeInfo?.(
 			node.node.originalNode,
 			typeDef,
@@ -390,8 +390,8 @@ function attachTypeInfo<T>(node: CheckerTreeRuntimeNode<T>, ctx: McdocCheckerCon
 			undefined,
 			{
 				kind: 'union',
-				members: node.definitionsByParent
-					.filter(d => d.validDefinitions.length > 0)
+				members: node.definitions
+					.filter(d => d.simplifiedChildDefinitions.length > 0)
 					.map(d => d.originalTypeDef),
 			},
 		)
@@ -399,7 +399,7 @@ function attachTypeInfo<T>(node: CheckerTreeRuntimeNode<T>, ctx: McdocCheckerCon
 		if (node.entryNode.runtimeKey) {
 			ctx.attachTypeInfo?.(node.entryNode.runtimeKey.originalNode, {
 				kind: 'union',
-				members: node.definitionsByParent
+				members: node.definitions
 					.map(d => d.keyDefinition)
 					.filter((d): d is SimplifiedMcdocTypeNoUnion => d !== undefined),
 			})
