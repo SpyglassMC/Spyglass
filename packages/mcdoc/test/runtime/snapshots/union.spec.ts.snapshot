@@ -540,6 +540,1033 @@ exports[`mcdoc runtime checker > ( struct { bar: int, baz: string } | struct { b
 }
 `;
 
+exports[`mcdoc runtime checker > ( struct { foo: Foo } | struct { foo: string } | struct { foo: Foo, bar?: string } ) struct Foo { val: int } > with value {\"foo\":91} 1`] = `
+{
+  "errors": [
+    {
+      "kind": "type_mismatch",
+      "node": {
+        "originalNode": 91,
+        "inferredType": {
+          "kind": "literal",
+          "value": {
+            "kind": "double",
+            "value": 91
+          }
+        }
+      },
+      "expected": [
+        {
+          "kind": "struct",
+          "fields": [
+            {
+              "kind": "pair",
+              "key": {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "val"
+                }
+              },
+              "type": {
+                "kind": "int"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "string"
+        }
+      ],
+      "nodesWithConflictingErrors": [
+        {
+          "originalNode": 91,
+          "inferredType": {
+            "kind": "literal",
+            "value": {
+              "kind": "double",
+              "value": 91
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "typeAttachments": [
+    {
+      "node": {
+        "foo": 91
+      },
+      "definition": {
+        "kind": "union",
+        "members": [
+          {
+            "kind": "struct",
+            "fields": [
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "foo"
+                  }
+                },
+                "type": {
+                  "kind": "reference",
+                  "path": "::test::Foo"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "struct",
+            "fields": [
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "foo"
+                  }
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "struct",
+            "fields": [
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "foo"
+                  }
+                },
+                "type": {
+                  "kind": "reference",
+                  "path": "::test::Foo"
+                }
+              },
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "bar"
+                  }
+                },
+                "type": {
+                  "kind": "string"
+                },
+                "optional": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "node": 91,
+      "definition": {
+        "kind": "union",
+        "members": [
+          {
+            "kind": "struct",
+            "fields": [
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "val"
+                  }
+                },
+                "type": {
+                  "kind": "int"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "string"
+          }
+        ]
+      }
+    },
+    {
+      "node": "foo",
+      "definition": {
+        "kind": "union",
+        "members": [
+          {
+            "kind": "literal",
+            "value": {
+              "kind": "string",
+              "value": "foo"
+            }
+          },
+          {
+            "kind": "literal",
+            "value": {
+              "kind": "string",
+              "value": "foo"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+`;
+
+exports[`mcdoc runtime checker > ( struct { foo: Foo } | struct { foo: string } | struct { foo: Foo, bar?: string } ) struct Foo { val: int } > with value {\"foo\":\"test\"} 1`] = `
+{
+  "errors": [],
+  "typeAttachments": [
+    {
+      "node": {
+        "foo": "test"
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "foo"
+              }
+            },
+            "type": {
+              "kind": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": "test",
+      "definition": {
+        "kind": "string"
+      }
+    },
+    {
+      "node": "foo",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "foo"
+        }
+      }
+    }
+  ]
+}
+`;
+
+exports[`mcdoc runtime checker > ( struct { foo: Foo } | struct { foo: string } | struct { foo: Foo, bar?: string } ) struct Foo { val: int } > with value {\"foo\":{\"val\":91},\"bar\":91} 1`] = `
+{
+  "errors": [
+    {
+      "kind": "type_mismatch",
+      "node": {
+        "originalNode": 91,
+        "inferredType": {
+          "kind": "literal",
+          "value": {
+            "kind": "double",
+            "value": 91
+          }
+        }
+      },
+      "expected": [
+        {
+          "kind": "string"
+        }
+      ]
+    }
+  ],
+  "typeAttachments": [
+    {
+      "node": {
+        "foo": {
+          "val": 91
+        },
+        "bar": 91
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "foo"
+              }
+            },
+            "type": {
+              "kind": "reference",
+              "path": "::test::Foo"
+            }
+          },
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "bar"
+              }
+            },
+            "type": {
+              "kind": "string"
+            },
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "val": 91
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "val"
+              }
+            },
+            "type": {
+              "kind": "int"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": "foo",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "foo"
+        }
+      }
+    },
+    {
+      "node": 91,
+      "definition": {
+        "kind": "int"
+      }
+    },
+    {
+      "node": "val",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "val"
+        }
+      }
+    },
+    {
+      "node": 91,
+      "definition": {
+        "kind": "string"
+      }
+    },
+    {
+      "node": "bar",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "bar"
+        }
+      }
+    }
+  ]
+}
+`;
+
+exports[`mcdoc runtime checker > ( struct { foo: Foo } | struct { foo: string } | struct { foo: Foo, bar?: string } ) struct Foo { val: int } > with value {\"foo\":{\"val\":91},\"bar\":\"hi\"} 1`] = `
+{
+  "errors": [],
+  "typeAttachments": [
+    {
+      "node": {
+        "foo": {
+          "val": 91
+        },
+        "bar": "hi"
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "foo"
+              }
+            },
+            "type": {
+              "kind": "reference",
+              "path": "::test::Foo"
+            }
+          },
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "bar"
+              }
+            },
+            "type": {
+              "kind": "string"
+            },
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "val": 91
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "val"
+              }
+            },
+            "type": {
+              "kind": "int"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": "foo",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "foo"
+        }
+      }
+    },
+    {
+      "node": 91,
+      "definition": {
+        "kind": "int"
+      }
+    },
+    {
+      "node": "val",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "val"
+        }
+      }
+    },
+    {
+      "node": "hi",
+      "definition": {
+        "kind": "string"
+      }
+    },
+    {
+      "node": "bar",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "bar"
+        }
+      }
+    }
+  ]
+}
+`;
+
+exports[`mcdoc runtime checker > ( struct { foo: Foo } | struct { foo: string } | struct { foo: Foo, bar?: string } ) struct Foo { val: int } > with value {\"foo\":{\"val\":91}} 1`] = `
+{
+  "errors": [],
+  "typeAttachments": [
+    {
+      "node": {
+        "foo": {
+          "val": 91
+        }
+      },
+      "definition": {
+        "kind": "union",
+        "members": [
+          {
+            "kind": "struct",
+            "fields": [
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "foo"
+                  }
+                },
+                "type": {
+                  "kind": "reference",
+                  "path": "::test::Foo"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "struct",
+            "fields": [
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "foo"
+                  }
+                },
+                "type": {
+                  "kind": "reference",
+                  "path": "::test::Foo"
+                }
+              },
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "bar"
+                  }
+                },
+                "type": {
+                  "kind": "string"
+                },
+                "optional": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "val": 91
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "val"
+              }
+            },
+            "type": {
+              "kind": "int"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": "foo",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "foo"
+        }
+      }
+    },
+    {
+      "node": 91,
+      "definition": {
+        "kind": "int"
+      }
+    },
+    {
+      "node": "val",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "val"
+        }
+      }
+    }
+  ]
+}
+`;
+
+exports[`mcdoc runtime checker > ( struct { foo: Foo } | struct { foo: string } | struct { foo: Foo, bar?: string } ) struct Foo { val: int } > with value {\"foo\":{\"val\":\"evil\"},\"bar\":91} 1`] = `
+{
+  "errors": [
+    {
+      "kind": "type_mismatch",
+      "node": {
+        "originalNode": 91,
+        "inferredType": {
+          "kind": "literal",
+          "value": {
+            "kind": "double",
+            "value": 91
+          }
+        }
+      },
+      "expected": [
+        {
+          "kind": "string"
+        }
+      ]
+    },
+    {
+      "kind": "type_mismatch",
+      "node": {
+        "originalNode": "evil",
+        "inferredType": {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "evil"
+          }
+        }
+      },
+      "expected": [
+        {
+          "kind": "int"
+        }
+      ]
+    }
+  ],
+  "typeAttachments": [
+    {
+      "node": {
+        "foo": {
+          "val": "evil"
+        },
+        "bar": 91
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "foo"
+              }
+            },
+            "type": {
+              "kind": "reference",
+              "path": "::test::Foo"
+            }
+          },
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "bar"
+              }
+            },
+            "type": {
+              "kind": "string"
+            },
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "val": "evil"
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "val"
+              }
+            },
+            "type": {
+              "kind": "int"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": "foo",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "foo"
+        }
+      }
+    },
+    {
+      "node": "evil",
+      "definition": {
+        "kind": "int"
+      }
+    },
+    {
+      "node": "val",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "val"
+        }
+      }
+    },
+    {
+      "node": 91,
+      "definition": {
+        "kind": "string"
+      }
+    },
+    {
+      "node": "bar",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "bar"
+        }
+      }
+    }
+  ]
+}
+`;
+
+exports[`mcdoc runtime checker > ( struct { foo: Foo } | struct { foo: string } | struct { foo: Foo, bar?: string } ) struct Foo { val: int } > with value {\"foo\":{\"val\":\"evil\"},\"bar\":\"hi\"} 1`] = `
+{
+  "errors": [
+    {
+      "kind": "type_mismatch",
+      "node": {
+        "originalNode": "evil",
+        "inferredType": {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "evil"
+          }
+        }
+      },
+      "expected": [
+        {
+          "kind": "int"
+        }
+      ]
+    }
+  ],
+  "typeAttachments": [
+    {
+      "node": {
+        "foo": {
+          "val": "evil"
+        },
+        "bar": "hi"
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "foo"
+              }
+            },
+            "type": {
+              "kind": "reference",
+              "path": "::test::Foo"
+            }
+          },
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "bar"
+              }
+            },
+            "type": {
+              "kind": "string"
+            },
+            "optional": true
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "val": "evil"
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "val"
+              }
+            },
+            "type": {
+              "kind": "int"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": "foo",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "foo"
+        }
+      }
+    },
+    {
+      "node": "evil",
+      "definition": {
+        "kind": "int"
+      }
+    },
+    {
+      "node": "val",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "val"
+        }
+      }
+    },
+    {
+      "node": "hi",
+      "definition": {
+        "kind": "string"
+      }
+    },
+    {
+      "node": "bar",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "bar"
+        }
+      }
+    }
+  ]
+}
+`;
+
+exports[`mcdoc runtime checker > ( struct { foo: Foo } | struct { foo: string } | struct { foo: Foo, bar?: string } ) struct Foo { val: int } > with value {\"foo\":{\"val\":\"evil\"}} 1`] = `
+{
+  "errors": [
+    {
+      "kind": "type_mismatch",
+      "node": {
+        "originalNode": "evil",
+        "inferredType": {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "evil"
+          }
+        }
+      },
+      "expected": [
+        {
+          "kind": "int"
+        }
+      ]
+    }
+  ],
+  "typeAttachments": [
+    {
+      "node": {
+        "foo": {
+          "val": "evil"
+        }
+      },
+      "definition": {
+        "kind": "union",
+        "members": [
+          {
+            "kind": "struct",
+            "fields": [
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "foo"
+                  }
+                },
+                "type": {
+                  "kind": "reference",
+                  "path": "::test::Foo"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "struct",
+            "fields": [
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "foo"
+                  }
+                },
+                "type": {
+                  "kind": "reference",
+                  "path": "::test::Foo"
+                }
+              },
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "bar"
+                  }
+                },
+                "type": {
+                  "kind": "string"
+                },
+                "optional": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "val": "evil"
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": [
+          {
+            "kind": "pair",
+            "key": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "val"
+              }
+            },
+            "type": {
+              "kind": "int"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "node": "foo",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "foo"
+        }
+      }
+    },
+    {
+      "node": "evil",
+      "definition": {
+        "kind": "int"
+      }
+    },
+    {
+      "node": "val",
+      "definition": {
+        "kind": "literal",
+        "value": {
+          "kind": "string",
+          "value": "val"
+        }
+      }
+    }
+  ]
+}
+`;
+
 exports[`mcdoc runtime checker > ( struct { foo: int } | struct { bar: string, [any]: any } ) > with value {\"bar\":\"bar\"} 1`] = `
 {
   "errors": [],

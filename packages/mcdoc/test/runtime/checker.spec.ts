@@ -99,6 +99,17 @@ describe('mcdoc runtime checker', () => {
 				{ bar: 'str', myFavoriteNumber: 91 },
 				{ bar: 'str', darkOverloard: { name: 'NeunEinser', powerLevel: 9001 } },
 			],
+			'( struct { foo: Foo } | struct { foo: string } | struct { foo: Foo, bar?: string } ) struct Foo { val: int }':
+				[
+					{ foo: 'test' },
+					{ foo: 91 },
+					{ foo: { val: 91 } },
+					{ foo: { val: 'evil' } },
+					{ foo: { val: 91 }, bar: 'hi' },
+					{ foo: { val: 'evil' }, bar: 'hi' },
+					{ foo: { val: 91 }, bar: 91 },
+					{ foo: { val: 'evil' }, bar: 91 },
+				],
 		},
 		'list': {
 			'[int] @ 0..5': [[], [1, 2, 3], [1, 2, 3, 4, 5, 6]],

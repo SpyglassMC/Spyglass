@@ -139,38 +139,38 @@ export function condenseAndPropagate<T>(
 			node.validDefinitions = stillValidDefinitions
 		}
 
-		const parents = node.parents
-			.filter(parent => {
-				const lastDefWithNode = parent.groupNode.validDefinitions
-					.findLast(d => d.children.includes(node))
-				if (lastDefWithNode !== parent) {
-					// Wait for last definition that leads to this parent
-					return false
-				}
-				const lastChild = parent.groupNode.validDefinitions
-					.flatMap(d => d.children)
-					.findLast(v => {
-						if (v.condensedErrors.length > depth) {
-							return true
-						}
+		const parents = node.parents.map(p => p.groupNode)
 
-						let children = [v]
-						for (let i = 0; i < depth; i++) {
-							children = children.flatMap(v => v.validDefinitions).flatMap(v => v.children)
-						}
-						return children.length > 0
-					})
+		const filteredParents = parents
+			// Deduplicate groupNodes
+			.filter((parent, i) => parents.lastIndexOf(parent) === i)
+			// Wait for all definitions to be checked fully
+			.filter(parent =>
+				!parent.validDefinitions
+					.some(d =>
+						d.children
+							.some(c => {
+								if (c === node) {
+									return false
+								}
+								if (c.condensedErrors.length > depth) {
+									return false
+								}
 
-				if (lastChild !== node) {
-					// Wait for all siblings to be evaluated first
-					return false
-				}
-				return true
-			})
+								let children = [c]
+								for (let i = 0; i < depth; i++) {
+									children = children.flatMap(v => v.validDefinitions).flatMap(v =>
+										v.children
+									)
+								}
+								return children.length > 0
+							})
+					)
+			)
 			.map(parent => ({
-				node: parent.groupNode,
+				node: parent,
 				depth: depth + 1,
-				errorsOnLayer: parent.groupNode.validDefinitions
+				errorsOnLayer: parent.validDefinitions
 					.flatMap(d => ({
 						definition: d,
 						errors: d.children
@@ -182,7 +182,7 @@ export function condenseAndPropagate<T>(
 					})),
 			}))
 
-		queue.push(...parents)
+		queue.push(...filteredParents)
 	}
 }
 
