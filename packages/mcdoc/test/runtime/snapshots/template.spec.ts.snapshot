@@ -303,6 +303,114 @@ exports[`mcdoc runtime checker > Bounds<int @ 1..> type Bounds<T> = struct { min
 }
 `;
 
+exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct { [T]: int } > with value {\"minecraft:test\":5} 1`] = `
+{
+  "errors": [
+    {
+      "kind": "unknown_key",
+      "node": {
+        "originalNode": "minecraft:test",
+        "inferredType": {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "minecraft:test"
+          }
+        }
+      }
+    }
+  ],
+  "typeAttachments": [
+    {
+      "node": {
+        "minecraft:test": 5
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": []
+      }
+    }
+  ]
+}
+`;
+
+exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct { [T]: int } > with value {\"test\":5} 1`] = `
+{
+  "errors": [
+    {
+      "kind": "unknown_key",
+      "node": {
+        "originalNode": "test",
+        "inferredType": {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "test"
+          }
+        }
+      }
+    }
+  ],
+  "typeAttachments": [
+    {
+      "node": {
+        "test": 5
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": []
+      }
+    }
+  ]
+}
+`;
+
+exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct { [T]: int } > with value {\"test\":\"abc\"} 1`] = `
+{
+  "errors": [
+    {
+      "kind": "unknown_key",
+      "node": {
+        "originalNode": "test",
+        "inferredType": {
+          "kind": "literal",
+          "value": {
+            "kind": "string",
+            "value": "test"
+          }
+        }
+      }
+    }
+  ],
+  "typeAttachments": [
+    {
+      "node": {
+        "test": "abc"
+      },
+      "definition": {
+        "kind": "struct",
+        "fields": []
+      }
+    }
+  ]
+}
+`;
+
+exports[`mcdoc runtime checker > KeyedBy<#[id] string> type KeyedBy<T> = struct { [T]: int } > with value {} 1`] = `
+{
+  "errors": [],
+  "typeAttachments": [
+    {
+      "node": {},
+      "definition": {
+        "kind": "struct",
+        "fields": []
+      }
+    }
+  ]
+}
+`;
+
 exports[`mcdoc runtime checker > Outer<string> type Inner<B> = struct { bar: B } type Outer<A> = struct { foo: Inner<[A]> } > with value {\"foo\":3} 1`] = `
 {
   "errors": [

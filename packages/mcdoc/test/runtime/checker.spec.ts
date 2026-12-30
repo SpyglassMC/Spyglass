@@ -171,6 +171,12 @@ describe('mcdoc runtime checker', () => {
 					{ foo: { bar: ['hello'] } },
 					{ foo: { bar: [2] } },
 				],
+			'KeyedBy<#[id] string> type KeyedBy<T> = struct { [T]: int }': [
+				{},
+				{ 'minecraft:test': 5 },
+				{ test: 5 },
+				{ test: 'abc' },
+			],
 		},
 		'reference': {
 			'struct { foo: string, ...( struct { bar: string } | EmptyUnion ) } type EmptyUnion = ()':
