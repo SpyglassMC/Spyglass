@@ -5,8 +5,8 @@ import { RangeKind } from '../../node/index.js'
 import { McdocType, NumericRange } from '../../type/index.js'
 import type {
 	CheckerTreeDefinition,
-	CheckerTreeSimplifiedDefinitionChildNode,
 	CheckerTreeNode,
+	CheckerTreeSimplifiedDefinitionChildNode,
 	ErrorReporter,
 	RuntimeNode,
 	SimplifiedMcdocTypeNoUnion,
@@ -156,7 +156,9 @@ export function condenseAndPropagate<T>(
 
 						let children = [v]
 						for (let i = 0; i < depth; i++) {
-							children = children.flatMap(v => v.simplifiedChildDefinitions).flatMap(v => v.children)
+							children = children
+								.flatMap(v => v.simplifiedChildDefinitions)
+								.flatMap(v => v.children)
 						}
 						return children.length > 0
 					})
