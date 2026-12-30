@@ -542,27 +542,133 @@ exports[`mcdoc runtime checker > ( struct { bar: int, baz: string } | struct { b
 
 exports[`mcdoc runtime checker > ( struct { foo: Foo } | struct { foo: string } | struct { foo: Foo, bar?: string } ) struct Foo { val: int } > with value {\"foo\":91} 1`] = `
 {
-  "errors": [],
+  "errors": [
+    {
+      "kind": "type_mismatch",
+      "node": {
+        "originalNode": 91,
+        "inferredType": {
+          "kind": "literal",
+          "value": {
+            "kind": "double",
+            "value": 91
+          }
+        }
+      },
+      "expected": [
+        {
+          "kind": "struct",
+          "fields": [
+            {
+              "kind": "pair",
+              "key": {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "val"
+                }
+              },
+              "type": {
+                "kind": "int"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "string"
+        }
+      ],
+      "nodesWithConflictingErrors": [
+        {
+          "originalNode": 91,
+          "inferredType": {
+            "kind": "literal",
+            "value": {
+              "kind": "double",
+              "value": 91
+            }
+          }
+        }
+      ]
+    }
+  ],
   "typeAttachments": [
     {
       "node": {
         "foo": 91
       },
       "definition": {
-        "kind": "struct",
-        "fields": [
+        "kind": "union",
+        "members": [
           {
-            "kind": "pair",
-            "key": {
-              "kind": "literal",
-              "value": {
-                "kind": "string",
-                "value": "foo"
+            "kind": "struct",
+            "fields": [
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "foo"
+                  }
+                },
+                "type": {
+                  "kind": "reference",
+                  "path": "::test::Foo"
+                }
               }
-            },
-            "type": {
-              "kind": "string"
-            }
+            ]
+          },
+          {
+            "kind": "struct",
+            "fields": [
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "foo"
+                  }
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "struct",
+            "fields": [
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "foo"
+                  }
+                },
+                "type": {
+                  "kind": "reference",
+                  "path": "::test::Foo"
+                }
+              },
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "bar"
+                  }
+                },
+                "type": {
+                  "kind": "string"
+                },
+                "optional": true
+              }
+            ]
           }
         ]
       }
@@ -570,17 +676,52 @@ exports[`mcdoc runtime checker > ( struct { foo: Foo } | struct { foo: string } 
     {
       "node": 91,
       "definition": {
-        "kind": "string"
+        "kind": "union",
+        "members": [
+          {
+            "kind": "struct",
+            "fields": [
+              {
+                "kind": "pair",
+                "key": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "val"
+                  }
+                },
+                "type": {
+                  "kind": "int"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "string"
+          }
+        ]
       }
     },
     {
       "node": "foo",
       "definition": {
-        "kind": "literal",
-        "value": {
-          "kind": "string",
-          "value": "foo"
-        }
+        "kind": "union",
+        "members": [
+          {
+            "kind": "literal",
+            "value": {
+              "kind": "string",
+              "value": "foo"
+            }
+          },
+          {
+            "kind": "literal",
+            "value": {
+              "kind": "string",
+              "value": "foo"
+            }
+          }
+        ]
       }
     }
   ]
