@@ -108,6 +108,6 @@ function validateMacroArgument(src: core.Source, ctx: core.ParserContext, start:
 			core.Range.create(keyStart, src.cursor),
 		)
 	}
-	src.skip()
+	src.trySkip(')')
 	return key
 }

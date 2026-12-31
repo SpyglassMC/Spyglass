@@ -25,6 +25,9 @@
 		},
 		{
 			"path": "../../nbt/src"
+		},
+		{
+			"path": "../../imp-doc/src"
 		}
 	]
 }

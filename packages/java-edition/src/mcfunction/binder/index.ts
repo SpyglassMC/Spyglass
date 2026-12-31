@@ -3,6 +3,10 @@ import type * as mcf from '@spyglassmc/mcfunction'
 import { dissectUri } from '../../binder/index.js'
 
 const macroArgument: core.SyncBinder<mcf.MacroArgumentNode> = (node, ctx) => {
+	// exclude macro arguments in command templates
+	if (node.parent?.parent?.type !== 'mcfunction:entry') {
+		return
+	}
 	if (
 		!node.value || !/^[a-zA-Z0-9_]+$/.test(node.value)
 		|| ctx.doc.getText()[node.range.end - 1] !== ')'
