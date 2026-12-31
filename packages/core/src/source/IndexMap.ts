@@ -12,19 +12,26 @@ export namespace IndexMap {
 		from: 'inner' | 'outer',
 		to: 'inner' | 'outer',
 	): number {
-		let ans = offset
-
-		for (const pair of map) {
-			if (Range.contains(pair[from], offset)) {
-				return pair[to].start
-			} else if (Range.endsBefore(pair[from], offset)) {
-				ans = offset - pair[from].end + pair[to].end
+		// Use binary search
+		let low = 0
+		let high = map.length
+		while (low < high) {
+			const mid = Math.floor((low + high) / 2)
+			if (map[mid][from].end <= offset) {
+				low = mid + 1
 			} else {
-				break
+				high = mid
 			}
 		}
 
-		return ans
+		if (low < map.length && map[low][from].start <= offset) {
+			return map[low][to].start
+		}
+		if (low === 0) {
+			return offset
+		}
+		const previous = map[low - 1]
+		return offset - previous[from].end + previous[to].end
 	}
 
 	export function toInnerOffset(map: IndexMap, offset: number): number {
