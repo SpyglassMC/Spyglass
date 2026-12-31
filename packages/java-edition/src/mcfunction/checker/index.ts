@@ -34,7 +34,7 @@ export const command: core.Checker<mcf.CommandNode> = (node, ctx) => {
 	rootCommand(node.children, 0, ctx)
 }
 
-function getEarlierNode(
+export function getEarlierNode(
 	nodes: mcf.CommandNode['children'],
 	before: number,
 	name: string | undefined,
@@ -233,7 +233,42 @@ function nbtChecker(
 					})(tag, ctx)
 				}
 				break
+			case 'minecraft:macro_function':
+				if (
+					nbt.NbtCompoundNode.is(tag)
+					&& core.ResourceLocationNode.is(dispatchedBy)
+					&& !dispatchedBy.isTag
+				) {
+					const functionId = core.ResourceLocationNode.toString(dispatchedBy, 'full')
+					const functionSymbol = ctx.symbols.query(ctx.doc, 'function', functionId).symbol
+					const typeDef = getMacroFunctionTypeDef(functionSymbol)
+					if (typeDef) {
+						nbt.checker.typeDefinition(typeDef, {
+							isPredicate: node.properties.isPredicate,
+							isMerge: node.properties.isMerge,
+						})(tag, ctx)
+					}
+				}
+				break
 		}
+	}
+}
+
+function getMacroFunctionTypeDef(
+	functionSymbol: core.Symbol | undefined,
+): mcdoc.McdocType | undefined {
+	const macroArguments = Object.values(functionSymbol?.members ?? {})
+		.filter((symbol) => symbol.subcategory === 'macro')
+	if (macroArguments.length === 0) {
+		return undefined
+	}
+	return {
+		kind: 'struct',
+		fields: macroArguments.map((symbol) => ({
+			kind: 'pair',
+			key: symbol.identifier,
+			type: { kind: 'any' },
+		})),
 	}
 }
 
@@ -266,7 +301,7 @@ function getListLikeChild(
 	}
 }
 
-function nbtPathChecker(dispatchedBy?: core.AstNode): core.SyncChecker<NbtPathNode> {
+export function nbtPathChecker(dispatchedBy?: core.AstNode): core.SyncChecker<NbtPathNode> {
 	return (node, ctx) => {
 		if (!node.properties) {
 			return

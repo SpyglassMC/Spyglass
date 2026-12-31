@@ -444,6 +444,16 @@ export namespace NbtPathNode {
 	export function is(node: core.AstNode): node is NbtPathNode {
 		return (node as NbtPathNode).type === 'mcfunction:nbt_path'
 	}
+
+	export function mock(range: core.RangeLike, properties?: NbtParserOptions): NbtPathNode {
+		const r = core.Range.get(range)
+		return {
+			type: 'mcfunction:nbt_path',
+			range: r,
+			children: [{ type: 'nbt:path', range: r, children: [] }],
+			properties,
+		}
+	}
 }
 
 export interface NbtResourceNode extends core.AstNode {
@@ -569,15 +579,17 @@ export interface ScoreHolderNode extends core.AstNode {
 	fakeName?: core.SymbolNode
 	selector?: EntitySelectorNode
 	wildcard?: core.LiteralNode
+	multiple: boolean
 }
 export namespace ScoreHolderNode {
-	export function mock(range: core.RangeLike): ScoreHolderNode {
+	export function mock(range: core.RangeLike, multiple: boolean): ScoreHolderNode {
 		const fakeName = core.SymbolNode.mock(range, { category: 'score_holder' })
 		return {
 			type: 'mcfunction:score_holder',
 			range: core.Range.get(range),
 			children: [fakeName],
 			fakeName,
+			multiple,
 		}
 	}
 }

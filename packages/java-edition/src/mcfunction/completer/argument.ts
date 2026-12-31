@@ -1,5 +1,6 @@
 import type {
 	Arrayable,
+	CheckerContext,
 	Completer,
 	CompleterContext,
 	DeepReadonly,
@@ -17,6 +18,7 @@ import {
 	completer,
 	CompletionItem,
 	CompletionKind,
+	ErrorReporter,
 	FloatNode,
 	getStates,
 	InsertTextBuilder,
@@ -33,6 +35,7 @@ import { localeQuote, localize } from '@spyglassmc/locales'
 import * as mcf from '@spyglassmc/mcfunction'
 import { getTagValues } from '../../common/index.js'
 import { ReleaseVersion } from '../../dependency/common.js'
+import { getEarlierNode, nbtPathChecker } from '../checker/index.js'
 import {
 	ColorArgumentValues,
 	EntityAnchorArgumentValues,
@@ -62,6 +65,7 @@ import {
 	IntRangeNode,
 	ItemPredicateNode,
 	ItemStackNode,
+	NbtPathNode,
 	ObjectiveCriteriaNode,
 	ParticleNode,
 	ScoreHolderNode,
@@ -155,6 +159,25 @@ export const getMockNodes: mcf.completer.MockNodesGetter = (
 			return ResourceLocationNode.mock(range, { category: 'loot_table' })
 		case 'minecraft:mob_effect':
 			return ResourceLocationNode.mock(range, { category: 'mob_effect' })
+		case 'minecraft:nbt_path': {
+			const properties = argument.options
+			if (!properties) {
+				return []
+			}
+			const node = NbtPathNode.mock(range, properties)
+			const dispatchedBy = getEarlierNode(
+				prevNodes,
+				prevNodes.length,
+				properties.dispatchedBy,
+			)
+			const checkerCtx: CheckerContext = {
+				...ctx,
+				err: new ErrorReporter(),
+				ensureBindingStarted: async () => {},
+			}
+			nbtPathChecker(dispatchedBy)(node, checkerCtx)
+			return node
+		}
 		case 'minecraft:objective':
 			return SymbolNode.mock(range, { category: 'objective' })
 		case 'minecraft:objective_criteria':
@@ -185,7 +208,7 @@ export const getMockNodes: mcf.completer.MockNodesGetter = (
 		case 'minecraft:scoreboard_slot':
 			return LiteralNode.mock(range, { pool: getScoreboardSlotArgumentValues(ctx) })
 		case 'minecraft:score_holder':
-			return ScoreHolderNode.mock(range)
+			return ScoreHolderNode.mock(range, argument.multiple ?? false)
 		case 'minecraft:slot_source':
 			return [
 				LiteralNode.mock(range, { pool: getItemSlotsArgumentValues(ctx) }),
@@ -223,7 +246,6 @@ export const getMockNodes: mcf.completer.MockNodesGetter = (
 			return SymbolNode.mock(range, { category: 'tag' })
 		// ==== Unimplemented ====
 		case 'minecraft:nbt_compound_tag':
-		case 'minecraft:nbt_path':
 		case 'minecraft:nbt_tag':
 		default:
 			// Unknown parser.
@@ -443,8 +465,10 @@ const scoreHolder: Completer<ScoreHolderNode> = (node, ctx) => {
 			node.fakeName ?? SymbolNode.mock(node, { category: 'score_holder' }),
 			ctx,
 		)
+		if (node.multiple) {
+			ans.push(...completer.literal(LiteralNode.mock(node, { pool: ['*'] }), ctx))
+		}
 		ans.push(
-			...completer.literal(LiteralNode.mock(node, { pool: ['*'] }), ctx),
 			...selector(
 				EntitySelectorNode.mock(node, { pool: EntitySelectorAtVariable.filterAvailable(ctx) }),
 				ctx,
