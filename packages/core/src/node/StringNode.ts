@@ -81,6 +81,7 @@ export interface StringBaseNode extends AstNode {
 	quote?: Quote
 	value: string
 	readonly valueMap: IndexMap
+	invalid?: boolean
 }
 export namespace StringBaseNode {
 	export function is(obj: object | undefined): obj is StringBaseNode {

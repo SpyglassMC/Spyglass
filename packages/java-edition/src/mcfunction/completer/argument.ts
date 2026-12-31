@@ -32,7 +32,7 @@ import {
 } from '@spyglassmc/core'
 import * as json from '@spyglassmc/json'
 import { localeQuote, localize } from '@spyglassmc/locales'
-import type * as mcf from '@spyglassmc/mcfunction'
+import * as mcf from '@spyglassmc/mcfunction'
 import { getTagValues } from '../../common/index.js'
 import { ReleaseVersion } from '../../dependency/common.js'
 import { getEarlierNode, nbtPathChecker } from '../checker/index.js'
@@ -540,7 +540,11 @@ const vector: Completer<VectorNode> = (node, _ctx) => {
 	return ans
 }
 
-export function register(meta: MetaRegistry) {
+export function register(meta: MetaRegistry, tree: mcf.RootTreeNode) {
+	meta.registerCompleter<mcf.CommandNode>(
+		'mcfunction:command',
+		mcf.completer.command(tree, getMockNodes),
+	)
 	meta.registerCompleter<BlockNode>('mcfunction:block', block)
 	meta.registerCompleter<ComponentListNode>('mcfunction:component_list', componentList)
 	meta.registerCompleter<ComponentTestsNode>('mcfunction:component_tests', componentTests)

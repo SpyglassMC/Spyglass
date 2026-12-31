@@ -56,7 +56,6 @@ const scoreHolderValidator = validator.alternatives<ScoreHolderConfig>(
 
 export function registerMcdocAttributes(meta: core.MetaRegistry, rootTreeNode: mcf.RootTreeNode) {
 	mcdoc.runtime.registerAttribute(meta, 'command', commandValidator, {
-		// TODO: fix completer inside commands
 		stringParser: ({ slash, macro, max_length, empty, incomplete }) => {
 			return (src, ctx) => {
 				if (macro) {

@@ -2,6 +2,7 @@ import * as core from '@spyglassmc/core'
 import { localeQuote, localize } from '@spyglassmc/locales'
 import * as mcdoc from '@spyglassmc/mcdoc'
 import type {
+	McdocCheckerContext,
 	RuntimeNode,
 	RuntimePair,
 	RuntimeUnion,
@@ -110,6 +111,23 @@ function getIndices(
 	}
 }
 
+function isValidNode<T>(ctx: McdocCheckerContext<T>, node: T) {
+	if (core.AstNode.is(node) && core.StringBaseNode.is(node)) {
+		const hasOverlappingErr = ctx.err.errors.some(e =>
+			node.range.start <= e.range.start
+			&& e.range.end <= node.range.end
+			&& e.severity === core.ErrorSeverity.Error
+		)
+		if (hasOverlappingErr) {
+			return false
+		}
+		if (node.invalid) {
+			return false
+		}
+	}
+	return true
+}
+
 /**
  * @param identifier An identifier of mcdoc compound definition. e.g. `::minecraft::util::invitem::InventoryItem`
  */
@@ -164,6 +182,7 @@ export function typeDefinition(
 						mcdoc.runtime.checker.getDefaultErrorRange<NbtNode>,
 					)(error)
 				},
+				isValidNode,
 				attachTypeInfo: (node, definition, desc = '') => {
 					attachNbtTypeInfo(node, definition, desc, options.isPredicate)
 				},
@@ -444,6 +463,7 @@ export function path(
 						)(error)
 					}
 				},
+				isValidNode,
 				attachTypeInfo: (runtimeData, definition, desc = '', originalDefinition) => {
 					for (const node of runtimeData.nodes) {
 						attachNbtTypeInfo(node, definition, desc, true)

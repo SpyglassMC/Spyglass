@@ -38,12 +38,15 @@ export type ChildrenGetter<T> = (
 
 export type ErrorReporter<T> = (error: McdocRuntimeError<T>) => void
 
+export type NodeValidator<T> = (ctx: McdocCheckerContext<T>, node: T) => boolean
+
 export interface McdocCheckerContext<T> extends core.CheckerContext {
 	allowMissingKeys: boolean
 	requireCanonical: boolean
 	tryConvertTo: TypeConverter<T>
 	getChildren: ChildrenGetter<T>
 	reportError: ErrorReporter<T>
+	isValidNode: NodeValidator<T>
 	attachTypeInfo?: TypeInfoAttacher<T>
 	nodeAttacher?: NodeAttacher<T>
 	stringAttacher?: StringAttacher<T>
@@ -61,6 +64,7 @@ export namespace McdocCheckerContext {
 			tryConvertTo: options.tryConvertTo ?? (() => undefined),
 			getChildren: options.getChildren ?? (() => []),
 			reportError: options.reportError ?? (() => {}),
+			isValidNode: options.isValidNode ?? (() => true),
 			attachTypeInfo: options.attachTypeInfo,
 			nodeAttacher: options.nodeAttacher,
 			stringAttacher: options.stringAttacher,

@@ -63,7 +63,7 @@ export const initialize = (
 	binder.register(meta)
 	checker.register(meta)
 	colorizer.register(meta)
-	completer.register(meta)
+	completer.register(meta, tree)
 
 	meta.registerInlayHintProvider(inlayHintProvider)
 	meta.registerSignatureHelpProvider(signatureHelpProvider(tree))

@@ -1,5 +1,5 @@
-import { Range, Source } from '@spyglassmc/core'
 import type { CheckerContext, FullResourceLocation, SymbolQuery } from '@spyglassmc/core'
+import { Range, Source } from '@spyglassmc/core'
 import { localize } from '@spyglassmc/locales'
 import { TypeDefSymbolData } from '../../binder/index.js'
 import type {
@@ -420,6 +420,9 @@ function handleNodeAttachers<T>(
 	if (!nodeAttacher && !stringAttacher) {
 		return
 	}
+	if (!ctx.isValidNode(ctx, runtimeValue.originalNode)) {
+		return
+	}
 	handleAttributes(typeDef.attributes, ctx, (handler, config) => {
 		const parser = handler.stringParser?.(config, typeDef, ctx)
 		if (parser && stringAttacher) {
@@ -439,7 +442,11 @@ function handleNodeAttachers<T>(
 						Range.create(src.cursor, src.skipRemaining()),
 					)
 				}
-				node.children = [child]
+				if (node.children) {
+					node.children = [child, ...node.children]
+				} else {
+					node.children = [child]
+				}
 			})
 		}
 		const checker = handler.checker?.(config, runtimeValue.inferredType, ctx)
