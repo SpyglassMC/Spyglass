@@ -39,10 +39,13 @@
 		"Action": {
 			"title": "Action",
 			"type": "object",
-			"oneOf": [ { "required": [ "declare" ] }, { "required": [ "report" ] } ],
+			"oneOf": [
+				{ "required": [ "report" ] },
+				{ "required": [ "suggest" ] }
+			],
 			"properties": {
-				"declare": {
-					"enum": [ "block", "file", "public" ]
+				"suggest": {
+					"enum": [ "none", "file", "project" ]
 				},
 				"report": {
 					"enum": [ "inherit", "hint", "information", "warning", "error" ]
@@ -50,9 +53,17 @@
 			},
 			"additionalProperties": false
 		},
+		"SymbolRule": {
+			"oneOf": [
+				{ "$ref": "#/definitions/Action" },
+				{ "$ref": "#/definitions/Complex" },
+				{ "type": "array", "items": { "$ref": "#/definitions/Complex" } }
+			]
+		},
 		"Complex": {
 			"title": "Complex",
 			"type": "object",
+			"minProperties": 1,
 			"properties": {
 				"if": {
 					"type": [ "object", "array" ],
@@ -246,14 +257,19 @@
 					"$ref": "#/definitions/NameLint"
 				},
 				"undeclaredSymbol": {
-					"type": "array",
-					"items": {
-						"oneOf": [
-							{ "$ref": "#/definitions/NameLint" },
-							{ "$ref": "#/definitions/Action" },
-							{ "$ref": "#/definitions/Complex" }
-						]
-					}
+					"oneOf": [
+						{ "type": "null" },
+						{ "$ref": "#/definitions/SymbolRule" },
+						{
+							"type": "array",
+							"minItems": 2,
+							"maxItems": 2,
+							"items": [
+								{ "enum": [ "hint", "information", "warning", "error" ] },
+								{ "$ref": "#/definitions/SymbolRule" }
+							]
+						}
+					]
 				}
 			},
 			"additionalProperties": {

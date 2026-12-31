@@ -2,11 +2,12 @@ import type { TextDocument } from 'vscode-languageserver-textdocument'
 import {
 	bigintJsonLosslessReplacer,
 	bigintJsonLosslessReviver,
+	getOrInsertComputed,
 	getSha1,
 	Uri,
 } from '../common/index.js'
 import type { PosRangeLanguageError } from '../source/index.js'
-import type { UnlinkedSymbolTable } from '../symbol/index.js'
+import type { GlobalSymbolTable, UnlinkedSymbolTable } from '../symbol/index.js'
 import { SymbolTable } from '../symbol/index.js'
 import { ArchiveUriSupporter } from './FileService.js'
 import type { RootUriString } from './fileUtil.js'
@@ -17,7 +18,7 @@ import type { Project } from './Project.js'
  * The format version of the cache. Should be increased when any changes that
  * could invalidate the cache are introduced to the Spyglass codebase.
  */
-export const LatestCacheVersion = 7
+export const LatestCacheVersion = 12
 
 /**
  * Checksums of cached files or roots.
@@ -35,11 +36,17 @@ namespace Checksums {
 
 type ErrorCache = Record<string, readonly PosRangeLanguageError[]>
 
+interface CachedImport {
+	uri: string
+	checksum: string
+}
+
 /**
  * Format of cache JSON files.
  */
 interface CacheFile {
 	checksums: Checksums
+	imports: CachedImport[]
 	errors: ErrorCache
 	projectRoots: string[]
 	symbols: UnlinkedSymbolTable
@@ -51,7 +58,7 @@ interface CacheFile {
 }
 
 interface LoadResult {
-	symbols: SymbolTable
+	symbols: GlobalSymbolTable
 }
 
 interface ValidateResult {
@@ -63,6 +70,7 @@ interface ValidateResult {
 
 export class CacheService {
 	checksums = Checksums.create()
+	imports: CachedImport[] = []
 	errors: ErrorCache = {}
 	#hasValidatedFiles = false
 
@@ -71,9 +79,9 @@ export class CacheService {
 	 * @param project
 	 */
 	constructor(private readonly cacheRoot: RootUriString, private readonly project: Project) {
-		this.project.on('documentUpdated', async ({ doc }) => {
+		this.project.on('documentUpdated', async ({ doc, isView }) => {
 			if (
-				!this.#hasValidatedFiles
+				isView || !this.#hasValidatedFiles || this.project.isFromDependency(doc.uri)
 				// Do not save checksums for file schemes that we cannot map to disk (e.g. 'untitled:'
 				// for untitled files in VS Code)
 				|| !(doc.uri.startsWith(ArchiveUriSupporter.Protocol) || doc.uri.startsWith('file:'))
@@ -94,6 +102,9 @@ export class CacheService {
 				return
 			}
 			for (const root of roots) {
+				if (this.project.isFromDependency(root)) {
+					continue
+				}
 				try {
 					this.checksums.roots[root] = await this.project.fs.hash(root)
 				} catch (e) {
@@ -108,9 +119,20 @@ export class CacheService {
 				this.checksums.symbolRegistrars[id] = checksum
 			}
 		})
-		this.project.on('documentErrored', ({ uri, errors }) => {
-			this.errors[uri] = errors
+		this.project.on('documentErrored', ({ uri, errors, isView }) => {
+			if (isView || this.project.isFromDependency(uri)) {
+				return
+			}
+			if (errors.length) {
+				this.errors[uri] = errors
+			} else {
+				delete this.errors[uri]
+			}
 		})
+	}
+
+	getErrors(uri: string): readonly PosRangeLanguageError[] {
+		return this.errors[uri] ?? []
 	}
 
 	#cacheFilePath: string | undefined
@@ -124,7 +146,7 @@ export class CacheService {
 	}
 
 	async load(): Promise<LoadResult> {
-		const ans: LoadResult = { symbols: {} }
+		const ans: LoadResult = { symbols: SymbolTable.create() }
 		if (!this.project.config.env.enableSymbolCache || this.project.projectRoots.length === 0) {
 			return ans
 		}
@@ -140,9 +162,22 @@ export class CacheService {
 			)) as CacheFile
 			__profiler.task('Read File')
 			if (cache.version === LatestCacheVersion) {
+				if (
+					!Array.isArray(cache.imports)
+					|| !cache.imports.every(entry =>
+						typeof entry?.uri === 'string' && typeof entry.checksum === 'string'
+					)
+				) {
+					throw new Error('Invalid symbol cache imports')
+				}
+				const symbols = SymbolTable.link(cache.symbols)
+				const errors = Object.fromEntries(
+					Object.entries(cache.errors ?? {}).filter(([, errors]) => errors.length),
+				)
 				this.checksums = cache.checksums
-				this.errors = cache.errors
-				ans.symbols = SymbolTable.link(cache.symbols)
+				this.imports = cache.imports
+				this.errors = errors
+				ans.symbols = symbols
 				__profiler.task('Link Symbols')
 			} else {
 				this.project.logger.info(
@@ -182,6 +217,11 @@ export class CacheService {
 		}
 
 		for (const [uri, checksum] of Object.entries(this.checksums.files)) {
+			if (this.project.isFromDependency(uri)) {
+				delete this.checksums.files[uri]
+				ans.removedFiles.push(uri)
+				continue
+			}
 			if (unchangedRoots.some((root) => fileUtil.isSubUriOf(uri, root))) {
 				ans.unchangedFiles.push(uri)
 				continue
@@ -213,7 +253,7 @@ export class CacheService {
 		}
 
 		for (const uri of this.project.getTrackedFiles()) {
-			if (!(uri in this.checksums.files)) {
+			if (!this.project.isFromDependency(uri) && !(uri in this.checksums.files)) {
 				ans.addedFiles.push(uri)
 			}
 		}
@@ -234,12 +274,18 @@ export class CacheService {
 		let filePath: string | undefined
 		try {
 			filePath = await this.getCacheFileUri()
+			const origins = new Map<string, boolean>()
 			const cache: CacheFile = {
 				version: LatestCacheVersion,
 				projectRoots: this.project.projectRoots,
 				checksums: this.checksums,
-				symbols: SymbolTable.unlink(this.project.symbols.global),
-				errors: this.errors,
+				imports: this.imports,
+				symbols: this.project.symbolStorage.getProjectSymbols(uri =>
+					getOrInsertComputed(origins, uri, key => this.project.isFromDependency(key))
+				),
+				errors: Object.fromEntries(
+					Object.entries(this.errors).filter(([, errors]) => errors.length),
+				),
 			}
 			__profiler.task('Unlink Symbols')
 
@@ -265,7 +311,8 @@ export class CacheService {
 	reset(): LoadResult {
 		this.#hasValidatedFiles = false
 		this.checksums = Checksums.create()
+		this.imports = []
 		this.errors = {}
-		return { symbols: {} }
+		return { symbols: SymbolTable.create() }
 	}
 }

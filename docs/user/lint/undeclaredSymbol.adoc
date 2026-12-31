@@ -16,13 +16,13 @@ include::_pre-json-format.adoc[]
 			{
 				"if": [
 					{ "category": ["block", "entity_type", "item"], "namespace": "minecraft" },
-					{ "category": ["advancement", "bossbar", "objective", "team"] },
+					{ "category": ["advancement", "bossbar", "objective", "team"] }
 				],
-				"then": { "report": "warning" },
+				"then": { "report": "warning" }
 			},
 			{
-				"then": { "declare": "block" },
-			},
+				"then": { "suggest": "file" }
+			}
 		]
 	}
 }

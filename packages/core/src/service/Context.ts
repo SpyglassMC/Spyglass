@@ -5,7 +5,7 @@ import type { Logger } from '../common/index.js'
 import { formatterContextIndentation } from '../processor/index.js'
 import type { Range } from '../source/index.js'
 import { ReadonlySource } from '../source/index.js'
-import type { SymbolUtil } from '../symbol/index.js'
+import { type Symbol, SymbolService } from '../symbol/index.js'
 import type { Config } from './Config.js'
 import { ErrorReporter } from './ErrorReporter.js'
 import type { FileService } from './FileService.js'
@@ -62,9 +62,10 @@ export interface ProcessorContext extends ContextBase {
 	config: Config
 	doc: TextDocument
 	src: ReadonlySource
-	symbols: SymbolUtil
+	symbols: SymbolService
 }
 interface ProcessorContextOptions {
+	symbols?: SymbolService
 	doc: TextDocument
 	src?: ReadonlySource
 }
@@ -75,7 +76,7 @@ export namespace ProcessorContext {
 			config: project.config,
 			doc: opts.doc,
 			src: opts.src ?? new ReadonlySource(opts.doc.getText()),
-			symbols: project.symbols,
+			symbols: opts.symbols ?? new SymbolService(project.symbolStorage),
 		}
 	}
 }
@@ -129,16 +130,19 @@ export namespace BinderContext {
 
 export interface CheckerContext extends ProcessorContext {
 	err: ErrorReporter
+	isDependency?: boolean
 	ensureBindingStarted: (this: void, uri: string) => Promise<unknown>
 }
 interface CheckerContextOptions extends ProcessorContextOptions {
 	err?: ErrorReporter
+	isDependency?: boolean
 }
 export namespace CheckerContext {
 	export function create(project: ProjectData, opts: CheckerContextOptions): CheckerContext {
 		return {
 			...ProcessorContext.create(project, opts),
 			err: opts.err ?? new ErrorReporter(project.ctx['errorSource']),
+			isDependency: opts.isDependency ?? false,
 			ensureBindingStarted: project.ensureBindingStarted?.bind(project),
 		}
 	}
@@ -146,11 +150,13 @@ export namespace CheckerContext {
 
 export interface LinterContext extends ProcessorContext {
 	err: LinterErrorReporter
+	isDependency: boolean
 	ruleName: string
 	ruleValue: unknown
 }
 interface LinterContextOptions extends ProcessorContextOptions {
 	err: LinterErrorReporter
+	isDependency?: boolean
 	ruleName: string
 	ruleValue: unknown
 }
@@ -159,6 +165,7 @@ export namespace LinterContext {
 		return {
 			...ProcessorContext.create(project, opts),
 			err: opts.err,
+			isDependency: opts.isDependency ?? false,
 			ruleName: opts.ruleName,
 			ruleValue: opts.ruleValue,
 		}
@@ -203,7 +210,9 @@ export namespace CodeActionProviderContext {
 	}
 }
 
-export interface ColorizerContext extends ProcessorWithRangeContext {}
+export interface ColorizerContext extends ProcessorWithRangeContext {
+	symbolDeprecations?: WeakMap<Symbol, boolean>
+}
 export interface ColorizerContextOptions extends ProcessorWithRangeContextOptions {}
 export namespace ColorizerContext {
 	export function create(project: ProjectData, opts: ColorizerContextOptions): ColorizerContext {
@@ -242,11 +251,14 @@ export namespace SignatureHelpProviderContext {
 
 export interface UriBinderContext extends ContextBase {
 	config: Config
-	symbols: SymbolUtil
+	symbols: SymbolService
 }
 export namespace UriBinderContext {
-	export function create(project: ProjectData): UriBinderContext {
-		return { ...ContextBase.create(project), config: project.config, symbols: project.symbols }
+	export function create(
+		project: ProjectData,
+		symbols = new SymbolService(project.symbolStorage),
+	): UriBinderContext {
+		return { ...ContextBase.create(project), config: project.config, symbols }
 	}
 }
 

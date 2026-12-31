@@ -3,7 +3,10 @@ import type * as mcf from '@spyglassmc/mcfunction'
 import { dissectUri } from '../../binder/index.js'
 
 const macroArgument: core.SyncBinder<mcf.MacroArgumentNode> = (node, ctx) => {
-	if (!node.value) {
+	if (
+		!node.value || !/^[a-zA-Z0-9_]+$/.test(node.value)
+		|| ctx.doc.getText()[node.range.end - 1] !== ')'
+	) {
 		return
 	}
 	const parts = dissectUri(ctx.doc.uri, ctx)
@@ -11,12 +14,13 @@ const macroArgument: core.SyncBinder<mcf.MacroArgumentNode> = (node, ctx) => {
 		return
 	}
 	const functionId = `${parts.namespace}:${parts.identifier}`
-	if (!ctx.symbols.query(ctx.doc, 'function', functionId).symbol) {
+	const scope = { doc: ctx.doc, node }
+	if (!ctx.symbols.query(scope, 'function', functionId).symbol) {
 		return
 	}
 
-	ctx.symbols.query(ctx.doc, 'function', functionId, node.value).enter({
-		data: { subcategory: 'macro' },
+	ctx.symbols.query(scope, 'function', functionId, node.value).enter({
+		subcategory: 'macro',
 		usage: { type: 'definition', node },
 	})
 }

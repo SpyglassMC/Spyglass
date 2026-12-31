@@ -1,5 +1,5 @@
-import { Range, Source } from '@spyglassmc/core'
-import type { CheckerContext, FullResourceLocation, SymbolQuery } from '@spyglassmc/core'
+import { Range, Source, SymbolUtil } from '@spyglassmc/core'
+import type { CheckerContext, FullResourceLocation, SymbolMap, SymbolQuery } from '@spyglassmc/core'
 import { localize } from '@spyglassmc/locales'
 import { TypeDefSymbolData } from '../../binder/index.js'
 import type {
@@ -866,8 +866,8 @@ function simplifyReference<T>(
 	}
 	// TODO Probably need to keep original symbol around in some way to support "go to definition"
 	const symbol = context.ctx.symbols.query(context.ctx.doc, 'mcdoc', typeDef.path)
-	const data = symbol.getData(TypeDefSymbolData.is)
-	if (!data?.typeDef) {
+	const data = SymbolUtil.getCanonicalData(symbol.symbol)
+	if (!TypeDefSymbolData.is(data)) {
 		context.ctx.logger.warn(`Tried to access unknown reference ${typeDef.path}`)
 		return { typeDef: { kind: 'union', members: [] } }
 	}
@@ -882,14 +882,8 @@ function simplifyReference<T>(
 		}
 	}
 	if (context.ctx.config.env.enableMcdocCaching && !simplifiedResult.dynamicData) {
-		symbol.amend({
-			data: {
-				data: {
-					...data,
-					simplifiedTypeDef: simplifiedResult.typeDef,
-				} satisfies TypeDefSymbolData,
-			},
-		})
+		const newData: TypeDefSymbolData = { ...data, simplifiedTypeDef: simplifiedResult.typeDef }
+		symbol.amendCanonicalData(newData)
 	}
 	return simplifiedResult
 }
@@ -908,8 +902,11 @@ function simplifyDispatcher<T>(
 		context.ctx.logger.warn(`Tried to access unknown dispatcher ${typeDef.registry}`)
 		return { typeDef: { kind: 'union', members: [] } }
 	}
-	const result = resolveIndices<T>(typeDef.parallelIndices, dispatcher, dispatcherQuery, context)
-	return result
+	return resolveIndices(
+		typeDef.parallelIndices,
+		{ entries: dispatcher, query: dispatcherQuery },
+		context,
+	)
 }
 
 function simplifyIndexed<T>(
@@ -927,29 +924,28 @@ function simplifyIndexed<T>(
 		return { typeDef: { kind: 'union', members: [] }, dynamicData: childResult.dynamicData }
 	}
 
-	const symbolMap: { [key: string]: { data?: unknown } } = {}
+	const fields: Record<string, TypeDefSymbolData> = Object.create(null)
 	for (const field of child.fields) {
 		if (field.key.kind === 'literal' && field.key.value.kind === 'string') {
-			symbolMap[field.key.value.value] = {
-				data: {
-					typeDef: field.type,
-				} satisfies TypeDefSymbolData,
-			}
+			fields[field.key.value.value] = { typeDef: field.type }
 		}
 	}
 
-	const simplified = resolveIndices(typeDef.parallelIndices, symbolMap, undefined, context)
+	const simplified = resolveIndices(typeDef.parallelIndices, { entries: fields }, context)
 	return { ...simplified, dynamicData: childResult.dynamicData ?? simplified.dynamicData }
 }
 
 function resolveIndices<T>(
 	parallelIndices: ParallelIndices,
-	symbolMap: { [key: string]: { data?: unknown } },
-	symbolQuery: SymbolQuery | undefined,
+	source:
+		| { entries: SymbolMap; query: SymbolQuery }
+		| { entries: Record<string, TypeDefSymbolData>; query?: never },
 	context: SimplifyContext<T>,
 ): SimplifyResult<SimplifiedMcdocType> {
 	let dynamicData = false
 	let values: SimplifiedMcdocTypeNoUnion[] = []
+	const dataAt = (key: string): unknown =>
+		source.query ? SymbolUtil.getCanonicalData(source.entries[key]) : source.entries[key]
 	function pushValue(key: string, data: TypeDefSymbolData) {
 		if (!shouldKeepAccordingToAttributeFilters(data.typeDef.attributes, context.ctx)) {
 			return
@@ -965,14 +961,12 @@ function resolveIndices<T>(
 			const simplifiedResult = simplify(data.typeDef, context)
 			if (simplifiedResult.dynamicData) {
 				dynamicData = true
-			} else if (context.ctx.config.env.enableMcdocCaching && symbolQuery) {
-				symbolQuery.member(
-					key,
-					s =>
-						s.amend({
-							data: { data: { ...data, simplifiedTypeDef: simplifiedResult.typeDef } },
-						}),
-				)
+			} else if (context.ctx.config.env.enableMcdocCaching && source.query) {
+				const newData: TypeDefSymbolData = {
+					...data,
+					simplifiedTypeDef: simplifiedResult.typeDef,
+				}
+				source.query.member(key, s => s.amendCanonicalData(newData))
 			}
 			if (simplifiedResult.typeDef.kind === 'union') {
 				values.push(...simplifiedResult.typeDef.members)
@@ -985,7 +979,7 @@ function resolveIndices<T>(
 	let unkownTypeDef: TypeDefSymbolData | undefined | false = false
 	function getUnknownTypeDef() {
 		if (unkownTypeDef === false) {
-			const data = symbolMap['%unknown']?.data
+			const data = dataAt('%unknown')
 			unkownTypeDef = TypeDefSymbolData.is(data) ? data : undefined
 		}
 		return unkownTypeDef
@@ -996,9 +990,10 @@ function resolveIndices<T>(
 		if (index.kind === 'static') {
 			if (index.value === '%fallback') {
 				values = []
-				for (const [key, value] of Object.entries(symbolMap)) {
-					if (TypeDefSymbolData.is(value.data)) {
-						pushValue(key, value.data)
+				for (const key in source.entries) {
+					const data = dataAt(key)
+					if (TypeDefSymbolData.is(data)) {
+						pushValue(key, data)
 					}
 				}
 				break
@@ -1087,7 +1082,7 @@ function resolveIndices<T>(
 		}
 
 		const currentValues = lookup.map(v => {
-			const data = symbolMap[v]?.data
+			const data = dataAt(v)
 			return { value: v, data: TypeDefSymbolData.is(data) ? data : getUnknownTypeDef() }
 		})
 		const missing = currentValues.find(v => !v.data)

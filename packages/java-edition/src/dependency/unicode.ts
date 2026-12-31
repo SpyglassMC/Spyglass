@@ -157,7 +157,7 @@ export function unicodeSymbolRegistrar(data: UnicodeData): core.SymbolRegistrar 
 			const registerName = (name: string, codepoint: number, source: 'unicode' | 'jdk') => {
 				symbols.query(UnicodeDataUri, UnicodeNameCategory, toTitleCase(name))
 					.enter({
-						data: {
+						contribution: {
 							data: {
 								codepoint,
 								source,
@@ -165,8 +165,7 @@ export function unicodeSymbolRegistrar(data: UnicodeData): core.SymbolRegistrar 
 								lowercase: name,
 							},
 						},
-						// Add a dummy definition so the per-name symbols aren't
-						// trimmed by `SymbolUtil.trim()` during binder passes.
+						// Add a dummy definition so the per-name symbols aren't trimmed
 						usage: { type: 'definition' },
 					})
 			}
@@ -183,7 +182,7 @@ export function unicodeSymbolRegistrar(data: UnicodeData): core.SymbolRegistrar 
 			for (const [name, range] of Object.entries(data.ranges)) {
 				symbols.query(UnicodeDataUri, UnicodeNameCategory, `${toTitleCase(name)} `)
 					.enter({
-						data: {
+						contribution: {
 							data: {
 								range,
 								source: 'unicode-range',
@@ -202,22 +201,22 @@ export function unicodeSymbolRegistrar(data: UnicodeData): core.SymbolRegistrar 
 			}
 			symbols.query(UnicodeDataUri, UnicodeBulkCategory, BulkNames)
 				.enter({
-					data: { data: allNames },
+					contribution: { data: allNames },
 					usage: { type: 'definition' },
 				})
 			symbols.query(UnicodeDataUri, UnicodeBulkCategory, BulkNamesInverse)
 				.enter({
-					data: { data: namesByCodepoint },
+					contribution: { data: namesByCodepoint },
 					usage: { type: 'definition' },
 				})
 			symbols.query(BlocksUri, UnicodeBulkCategory, BulkRanges)
 				.enter({
-					data: { data: data.ranges },
+					contribution: { data: data.ranges },
 					usage: { type: 'definition' },
 				})
 			symbols.query(BlocksUri, UnicodeBulkCategory, BulkBlocks)
 				.enter({
-					data: { data: data.blocks },
+					contribution: { data: data.blocks },
 					usage: { type: 'definition' },
 				})
 		})
@@ -261,11 +260,11 @@ export function getRangeData(
 		UnicodeDataUri,
 		UnicodeNameCategory,
 		`${toTitleCase(name)} `,
-	).symbol ?? ctx.symbols.query(
+	).symbolView ?? ctx.symbols.query(
 		UnicodeDataUri,
 		UnicodeNameCategory,
 		toTitleCase(name),
-	).symbol
+	).symbolView
 	const data = symbol?.data as UnicodeRangeSymbolData | undefined
 	return data?.range ? data : undefined
 }
