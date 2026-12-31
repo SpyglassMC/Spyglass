@@ -2,6 +2,19 @@ import { memfs } from 'memfs'
 import assert from 'node:assert/strict'
 import type fsp from 'node:fs/promises'
 import { describe, it } from 'node:test'
+import {
+	ConfigService,
+	EventDispatcher,
+	fileUtil,
+	literal,
+	Logger,
+	Project,
+	resourceLocation,
+	SymbolService,
+	SymbolTable,
+	UriStore,
+	VanillaConfig,
+} from '../../lib/index.js'
 import type {
 	Externals,
 	FileWatcher,
@@ -10,16 +23,6 @@ import type {
 	PosRangeLanguageError,
 	ProjectInitializer,
 	RootUriString,
-} from '../../lib/index.js'
-import {
-	ConfigService,
-	EventDispatcher,
-	fileUtil,
-	literal,
-	Logger,
-	Project,
-	UriStore,
-	VanillaConfig,
 } from '../../lib/index.js'
 import { getNodeJsExternals } from '../../lib/nodejs.js'
 
@@ -78,7 +81,10 @@ interface SetupResult {
 	project: Project
 }
 
-async function setup(files: Record<string, string>): Promise<SetupResult> {
+async function setup(
+	files: Record<string, string>,
+	initializers: ProjectInitializer[] = [],
+): Promise<SetupResult> {
 	const { fs } = memfs(files, '/')
 	const externals = getNodeJsExternals({
 		cacheRoot: CacheRoot,
@@ -90,7 +96,7 @@ async function setup(files: Record<string, string>): Promise<SetupResult> {
 		cacheRoot: CacheRoot,
 		defaultConfig: ConfigService.merge(VanillaConfig, { env: { dependencies: [] } }),
 		externals,
-		initializers: [testLanguageInitializer],
+		initializers: [testLanguageInitializer, ...initializers],
 		logger: Logger.noop(),
 		projectRoots: [ProjectRoot],
 	})
@@ -108,6 +114,245 @@ async function setup(files: Record<string, string>): Promise<SetupResult> {
 }
 
 describe('Project', () => {
+	it('keeps view-specific metadata when a project symbol has the same name', async () => {
+		const uri = 'file:///external/view.spyglasstest'
+		const { project } = await setup({ '/root/local.spyglasstest': 'foo' }, [({ meta }) => {
+			meta.registerBinder<LiteralNode>('literal', (node, ctx) => {
+				ctx.symbols.query(ctx.doc, 'test', 'shared').enter({
+					contribution: { desc: ctx.doc.uri },
+					usage: { type: 'definition', node },
+				})
+			})
+			meta.registerChecker<LiteralNode>('literal', () => {})
+		}])
+		try {
+			const before = SymbolTable.serialize(project.symbolStorage.global)
+			await project.onDidOpen(uri, 'spyglasstest', 0, 'foo')
+			const viewed = await project.ensureClientManagedChecked(uri)
+			assert.ok(viewed)
+			const symbol = viewed.node.children[0].symbol
+			assert.ok(
+				new SymbolService(project.symbolStorage).resolve(symbol, uri)?.definition?.some(
+					l => l.uri === uri,
+				),
+			)
+			assert.equal(SymbolTable.serialize(project.symbolStorage.global), before)
+		} finally {
+			await project.close()
+		}
+	})
+	it('watches project configs but only imports language files', async () => {
+		const { project } = await setup({
+			'/root/spyglass.json': JSON.stringify({ env: { dependencies: ['file:///dependency/'] } }),
+			'/dependency/spyglass.json': '{}',
+			'/dependency/.spyglassrc': '{}',
+			'/dependency/.spyglassrc.json': '{}',
+			'/dependency/data/demo/recipe/spyglass.json': 'foo',
+		}, [({ meta }) => {
+			meta.registerLanguage('json', {
+				extensions: ['.json'],
+				uriPredicate: uri => uri.includes('/data/'),
+				parser: literal('foo'),
+			})
+			meta.registerBinder<LiteralNode>('literal', (node, ctx) => {
+				ctx.symbols.query(ctx.doc, 'recipe', 'demo:spyglass').enter({
+					contribution: {},
+					usage: { type: 'definition', node },
+				})
+			})
+		}])
+		try {
+			for (const name of ConfigService.ConfigFileNames) {
+				assert.equal(project.shouldExclude(ProjectRoot + name), false)
+			}
+			const uri = 'file:///dependency/data/demo/recipe/spyglass.json'
+			assert.deepEqual([...project.dependencyManager.files], [uri])
+			const recipe = project.symbolStorage.global.recipe!['demo:spyglass']
+			const view = new SymbolService(project.symbolStorage).resolve(recipe, ProjectRoot)
+			assert.equal(view?.definition?.[0].uri, uri)
+		} finally {
+			await project.close()
+		}
+	})
+	it('keeps archive dependency views separate from project files', async t => {
+		const { project } = await setup({
+			'/root/spyglass.json': JSON.stringify({ env: { dependencies: ['@first', '@second'] } }),
+			'/root/local.spyglasstest': 'foo',
+		}, [({ meta, externals }) => {
+			externals.archive.decompressBall = async bytes => [{
+				path: 'spyglass.json',
+				type: 'file',
+				mode: 0o644,
+				mtime: '',
+				data: new TextEncoder().encode('{}'),
+			}, {
+				path: 'value.spyglasstest',
+				type: 'file',
+				mode: 0o644,
+				mtime: '',
+				data: new TextEncoder().encode(bytes[0] === 1 ? 'foo' : 'bar'),
+			}]
+			for (const [name, id] of [['first', 1], ['second', 2]] as const) {
+				meta.registerDependencyProvider(
+					`@${name}`,
+					() => ({ type: 'tarball-ram', name, data: new Uint8Array([id]) }),
+				)
+			}
+			meta.registerLanguage('spyglasstest', {
+				extensions: ['.spyglasstest'],
+				parser: literal('foo', 'bar'),
+			})
+			meta.registerBinder<LiteralNode>('literal', (node, ctx) => {
+				ctx.symbols.query(ctx.doc, 'function', ctx.doc.uri).enter({
+					contribution: {},
+					usage: { type: 'definition' },
+				})
+				node.symbol = ctx.symbols.storage.global.function![ctx.doc.uri]
+			})
+			meta.registerChecker<LiteralNode>('literal', (node, ctx) => {
+				ctx.symbols.query(ctx.doc, 'random_sequence', 'demo:checked').enter({
+					contribution: {},
+					usage: { type: 'definition', range: node.range },
+				})
+			})
+		}])
+		try {
+			assert.equal(project.cacheService.imports.length, 2)
+			const originalUri = 'archive://first/value.spyglasstest'
+			// memfs refuses creation with a read-only mode before writing the data.
+			const writeFile = project.externals.fs.writeFile.bind(project.externals.fs)
+			t.mock.method(
+				project.externals.fs,
+				'writeFile',
+				(...[uri, data, options]: Parameters<typeof writeFile>) =>
+					writeFile(uri, data, { ...options, mode: 0o666 }),
+			)
+			const mappedUri = (await project.fs.mapToDisk(originalUri))!
+			assert.equal(project.fs.mapFromDisk(mappedUri), originalUri)
+			const symbolsBefore = SymbolTable.serialize(project.symbolStorage.global)
+			const importsBefore = JSON.stringify(project.cacheService.imports)
+			await project.onDidOpen(originalUri, 'spyglasstest', 0, 'bar')
+			assert.equal(project.getClientManaged(originalUri), undefined)
+			for (let i = 0; i < 2; i++) {
+				await project.onDidOpen(mappedUri, 'plaintext', i, 'bar')
+				const opened = await project.ensureClientManagedChecked(mappedUri)
+				assert.equal(project.symbolStorage.global.random_sequence?.['demo:checked'], undefined)
+				assert.equal(opened?.doc.uri, originalUri)
+				assert.equal(opened?.doc.getText(), 'foo')
+				assert.equal(opened?.node.children[0]?.type, 'literal')
+				await project.onDidChange(mappedUri, [{ text: 'bar' }], i + 1)
+				assert.equal(project.getClientManaged(mappedUri)?.doc.getText(), 'foo')
+				assert.equal(SymbolTable.serialize(project.symbolStorage.global), symbolsBefore)
+				assert.equal(JSON.stringify(project.cacheService.imports), importsBefore)
+				project.onDidClose(mappedUri)
+				assert.equal(await project.ensureClientManagedChecked(mappedUri), undefined)
+			}
+		} finally {
+			await project.close()
+		}
+	})
+	it('isolates directory dependency edits from the project until restart', async () => {
+		const uri = 'file:///dependency/value.spyglasstest'
+		const files: Record<string, string> = {
+			'/root/spyglass.json': JSON.stringify({ env: { dependencies: ['file:///dependency/'] } }),
+			'/dependency/value.spyglasstest': 'foo',
+		}
+		const { project } = await setup(files, [({ meta }) => {
+			meta.registerLanguage('spyglasstest', {
+				extensions: ['.spyglasstest'],
+				parser: literal('foo', 'bar'),
+			})
+			meta.registerBinder<LiteralNode>('literal', (node, ctx) => {
+				ctx.symbols.query(ctx.doc, 'test', fileUtil.basename(ctx.doc.uri)).enter({
+					contribution: { access: [{ visibility: 3 }], desc: node.value },
+					usage: { type: 'declaration', node },
+				})
+			})
+			meta.registerChecker<LiteralNode>('literal', (node, ctx) => {
+				ctx.symbols.query({ doc: ctx.doc, node }, 'objective', 'calc.dnt').enter({
+					contribution: {},
+					usage: { type: 'definition', node },
+				})
+			})
+		}])
+		const description = () =>
+			new SymbolService(project.symbolStorage).resolve(
+				project.symbolStorage.global['test']!['value.spyglasstest'],
+				ProjectRoot,
+			)?.desc
+		try {
+			assert.equal(description(), 'foo')
+			const symbolsBefore = SymbolTable.serialize(project.symbolStorage.global)
+			await project.onDidOpen(uri, 'spyglasstest', 0, 'foo')
+			const opened = await project.ensureClientManagedChecked(uri)
+			assert.equal(opened?.node.children[0]?.symbol?.identifier, 'calc.dnt')
+			assert.equal(SymbolTable.serialize(project.symbolStorage.global), symbolsBefore)
+			await project.onDidChange(uri, [{ text: 'bar' }], 1)
+			assert.equal((await project.ensureClientManagedChecked(uri))?.doc.getText(), 'bar')
+			assert.equal(SymbolTable.serialize(project.symbolStorage.global), symbolsBefore)
+			await project.onDidOpen(uri, 'spyglasstest', 3, 'foo')
+			await fileUtil.writeFile(project.externals, uri, 'bar')
+			await project.restart()
+			assert.equal(description(), 'bar')
+			assert.equal(project.getClientManaged(uri)?.doc.getText(), 'foo')
+		} finally {
+			await project.close()
+		}
+	})
+	it('keeps dependencies isolated during binding and exposes their exports to the project', async () => {
+		const { project } = await setup({
+			'/root/spyglass.json': JSON.stringify({
+				env: { dependencies: ['file:///first/', 'file:///second/'] },
+			}),
+			'/first/export.spyglasstest': 'foo',
+			'/second/use.spyglasstest': 'bar',
+		}, [({ meta }) => {
+			meta.registerLanguage('spyglasstest', {
+				extensions: ['.spyglasstest'],
+				parser: literal('foo', 'bar'),
+			})
+			meta.registerBinder<LiteralNode>('literal', (node, ctx) => {
+				const visible = ctx.symbols.query(ctx.doc, 'function', 'demo:foo').symbol !== undefined
+				ctx.symbols.query(ctx.doc, 'function', `demo:${node.value}`).enter({
+					contribution: { data: visible },
+					usage: { type: 'definition' },
+				})
+			})
+		}])
+		try {
+			const symbols = new SymbolService(project.symbolStorage)
+			assert.ok(symbols.query(ProjectRoot, 'function', 'demo:foo').symbolView)
+			assert.equal(symbols.query(ProjectRoot, 'function', 'demo:bar').symbolView?.data, false)
+		} finally {
+			await project.close()
+		}
+	})
+	it('suppresses undeclared symbol diagnostics in dependency files', async () => {
+		const dependencyFile = 'file:///dependency/reference.spyglasstest'
+		const projectFile = `${ProjectRoot}reference.spyglasstest`
+		const reference = 'demo:missing'
+		const { project, errors } = await setup({
+			'/root/spyglass.json': JSON.stringify({ env: { dependencies: ['file:///dependency/'] } }),
+			'/dependency/reference.spyglasstest': reference,
+		}, [({ meta }) => {
+			meta.registerLanguage('spyglasstest', {
+				extensions: ['.spyglasstest'],
+				parser: resourceLocation({ category: 'function', usageType: 'reference' }),
+			})
+		}])
+		try {
+			await project.onDidOpen(dependencyFile, 'spyglasstest', 0, reference)
+			await project.ensureClientManagedChecked(dependencyFile)
+			assert.deepEqual(errors.get(dependencyFile), [])
+
+			await project.onDidOpen(projectFile, 'spyglasstest', 0, reference)
+			await project.ensureClientManagedChecked(projectFile)
+			assert.equal(errors.get(projectFile)?.length, 1)
+			assert.ok(errors.get(projectFile)?.[0].message.includes('undeclaredSymbol'))
+		} finally {
+			await project.close()
+		}
+	})
 	describe('analyzeProject()', () => {
 		it('Should check all files and emit their errors', async () => {
 			const uriA = `${ProjectRoot}a.spyglasstest`

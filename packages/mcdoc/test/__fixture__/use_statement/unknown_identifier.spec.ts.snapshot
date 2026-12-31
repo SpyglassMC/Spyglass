@@ -3,91 +3,127 @@ exports[`mcdoc __fixture__ > use statement/unknown identifier 1`] = `
   "global": {
     "mcdoc": {
       "::module": {
-        "subcategory": "module",
-        "definition": [
+        "contributions": [
           {
-            "uri": "file:///module.mcdoc",
-            "range": {
-              "start": 0,
-              "end": 0
-            },
-            "posRange": {
-              "start": {
-                "line": 0,
-                "character": 0
-              },
-              "end": {
-                "line": 0,
-                "character": 0
+            "identifier": "[1,\\"file:///module.mcdoc\\",\\"uri_binder\\"]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
               }
+            ],
+            "origin": {
+              "uri": "file:///module.mcdoc",
+              "contributor": "uri_binder"
             },
-            "contributor": "uri_binder"
+            "data": {
+              "nextAnonymousIndex": 0
+            }
           }
         ],
-        "data": {
-          "nextAnonymousIndex": 0
+        "usages": {
+          "definition": [
+            {
+              "uri": "file:///module.mcdoc",
+              "range": {
+                "start": 0,
+                "end": 0
+              },
+              "posRange": {
+                "start": {
+                  "line": 0,
+                  "character": 0
+                },
+                "end": {
+                  "line": 0,
+                  "character": 0
+                }
+              },
+              "contributor": "uri_binder",
+              "contributionId": "[1,\\"file:///module.mcdoc\\",\\"uri_binder\\"]"
+            }
+          ],
+          "reference": [
+            {
+              "uri": "file:///client.mcdoc",
+              "range": {
+                "start": 11,
+                "end": 17
+              },
+              "posRange": {
+                "start": {
+                  "line": 0,
+                  "character": 11
+                },
+                "end": {
+                  "line": 0,
+                  "character": 17
+                }
+              },
+              "fullRange": {
+                "start": 4,
+                "end": 22
+              },
+              "fullPosRange": {
+                "start": {
+                  "line": 0,
+                  "character": 4
+                },
+                "end": {
+                  "line": 0,
+                  "character": 22
+                }
+              },
+              "contributor": "binder",
+              "skipRenaming": false
+            }
+          ]
         },
-        "reference": [
-          {
-            "uri": "file:///client.mcdoc",
-            "range": {
-              "start": 11,
-              "end": 17
-            },
-            "posRange": {
-              "start": {
-                "line": 0,
-                "character": 11
-              },
-              "end": {
-                "line": 0,
-                "character": 17
-              }
-            },
-            "fullRange": {
-              "start": 4,
-              "end": 22
-            },
-            "fullPosRange": {
-              "start": {
-                "line": 0,
-                "character": 4
-              },
-              "end": {
-                "line": 0,
-                "character": 22
-              }
-            },
-            "contributor": "binder",
-            "skipRenaming": false
-          }
-        ]
+        "subcategory": "module"
       },
       "::client": {
-        "subcategory": "module",
-        "definition": [
+        "contributions": [
           {
-            "uri": "file:///client.mcdoc",
-            "range": {
-              "start": 0,
-              "end": 0
-            },
-            "posRange": {
-              "start": {
-                "line": 0,
-                "character": 0
-              },
-              "end": {
-                "line": 0,
-                "character": 0
+            "identifier": "[1,\\"file:///client.mcdoc\\",\\"uri_binder\\"]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
               }
+            ],
+            "origin": {
+              "uri": "file:///client.mcdoc",
+              "contributor": "uri_binder"
             },
-            "contributor": "uri_binder"
+            "data": {
+              "nextAnonymousIndex": 0
+            }
           }
         ],
-        "data": {
-          "nextAnonymousIndex": 0
-        }
+        "usages": {
+          "definition": [
+            {
+              "uri": "file:///client.mcdoc",
+              "range": {
+                "start": 0,
+                "end": 0
+              },
+              "posRange": {
+                "start": {
+                  "line": 0,
+                  "character": 0
+                },
+                "end": {
+                  "line": 0,
+                  "character": 0
+                }
+              },
+              "contributor": "uri_binder",
+              "contributionId": "[1,\\"file:///client.mcdoc\\",\\"uri_binder\\"]"
+            }
+          ]
+        },
+        "subcategory": "module"
       }
     }
   },
@@ -195,53 +231,59 @@ exports[`mcdoc __fixture__ > use statement/unknown identifier 1`] = `
       "locals": {
         "mcdoc": {
           "::client::Foo": {
+            "isLocal": true,
             "category": "mcdoc",
             "identifier": "::client::Foo",
             "path": [
               "::client::Foo"
             ],
-            "subcategory": "use_statement_binding",
-            "visibility": 1,
-            "data": {
-              "target": [
-                "module",
-                "Foo"
+            "contributions": [
+              {
+                "data": {
+                  "target": [
+                    "module",
+                    "Foo"
+                  ]
+                }
+              }
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "file:///client.mcdoc",
+                  "range": {
+                    "start": 19,
+                    "end": 22
+                  },
+                  "posRange": {
+                    "start": {
+                      "line": 0,
+                      "character": 19
+                    },
+                    "end": {
+                      "line": 0,
+                      "character": 22
+                    }
+                  },
+                  "fullRange": {
+                    "start": 0,
+                    "end": 22
+                  },
+                  "fullPosRange": {
+                    "start": {
+                      "line": 0,
+                      "character": 0
+                    },
+                    "end": {
+                      "line": 0,
+                      "character": 22
+                    }
+                  },
+                  "contributor": "binder"
+                }
               ]
             },
-            "definition": [
-              {
-                "uri": "file:///client.mcdoc",
-                "range": {
-                  "start": 19,
-                  "end": 22
-                },
-                "posRange": {
-                  "start": {
-                    "line": 0,
-                    "character": 19
-                  },
-                  "end": {
-                    "line": 0,
-                    "character": 22
-                  }
-                },
-                "fullRange": {
-                  "start": 0,
-                  "end": 22
-                },
-                "fullPosRange": {
-                  "start": {
-                    "line": 0,
-                    "character": 0
-                  },
-                  "end": {
-                    "line": 0,
-                    "character": 22
-                  }
-                },
-                "contributor": "binder"
-              }
-            ]
+            "subcategory": "use_statement_binding"
           }
         }
       },

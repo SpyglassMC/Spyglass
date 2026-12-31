@@ -3,51 +3,160 @@ exports[`mcdoc __fixture__ > union/number range 1`] = `
   "global": {
     "mcdoc": {
       "::test": {
-        "subcategory": "module",
-        "definition": [
+        "contributions": [
           {
-            "uri": "file:///test.mcdoc",
-            "range": {
-              "start": 0,
-              "end": 0
-            },
-            "posRange": {
-              "start": {
-                "line": 0,
-                "character": 0
-              },
-              "end": {
-                "line": 0,
-                "character": 0
+            "identifier": "[1,\\"file:///test.mcdoc\\",\\"uri_binder\\"]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
               }
+            ],
+            "origin": {
+              "uri": "file:///test.mcdoc",
+              "contributor": "uri_binder"
             },
-            "contributor": "uri_binder"
+            "data": {
+              "nextAnonymousIndex": 1
+            }
           }
         ],
-        "data": {
-          "nextAnonymousIndex": 1
-        }
+        "usages": {
+          "definition": [
+            {
+              "uri": "file:///test.mcdoc",
+              "range": {
+                "start": 0,
+                "end": 0
+              },
+              "posRange": {
+                "start": {
+                  "line": 0,
+                  "character": 0
+                },
+                "end": {
+                  "line": 0,
+                  "character": 0
+                }
+              },
+              "contributor": "uri_binder",
+              "contributionId": "[1,\\"file:///test.mcdoc\\",\\"uri_binder\\"]"
+            }
+          ]
+        },
+        "subcategory": "module"
       },
       "::test::Union": {
-        "data": {
-          "typeDef": {
-            "kind": "union",
-            "members": [
+        "contributions": [
+          {
+            "identifier": "[1,\\"file:///test.mcdoc\\",\\"binder\\"]",
+            "source": 1,
+            "access": [
               {
-                "kind": "int"
-              },
-              {
-                "kind": "tuple",
-                "items": [
+                "visibility": 3
+              }
+            ],
+            "origin": {
+              "uri": "file:///test.mcdoc",
+              "contributor": "binder"
+            },
+            "data": {
+              "typeDef": {
+                "kind": "union",
+                "members": [
                   {
                     "kind": "int"
                   },
                   {
-                    "kind": "int"
+                    "kind": "tuple",
+                    "items": [
+                      {
+                        "kind": "int"
+                      },
+                      {
+                        "kind": "int"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "struct",
+                    "fields": [
+                      {
+                        "kind": "pair",
+                        "key": "min_inclusive",
+                        "type": {
+                          "kind": "int"
+                        }
+                      },
+                      {
+                        "kind": "pair",
+                        "key": "max_inclusive",
+                        "type": {
+                          "kind": "int"
+                        }
+                      }
+                    ]
                   }
                 ]
+              }
+            }
+          }
+        ],
+        "usages": {
+          "definition": [
+            {
+              "uri": "file:///test.mcdoc",
+              "range": {
+                "start": 5,
+                "end": 10
               },
+              "posRange": {
+                "start": {
+                  "line": 0,
+                  "character": 5
+                },
+                "end": {
+                  "line": 0,
+                  "character": 10
+                }
+              },
+              "fullRange": {
+                "start": 0,
+                "end": 96
+              },
+              "fullPosRange": {
+                "start": {
+                  "line": 0,
+                  "character": 0
+                },
+                "end": {
+                  "line": 7,
+                  "character": 1
+                }
+              },
+              "contributor": "binder",
+              "contributionId": "[1,\\"file:///test.mcdoc\\",\\"binder\\"]"
+            }
+          ]
+        },
+        "subcategory": "type_alias"
+      },
+      "::test::<anonymous 0>": {
+        "contributions": [
+          {
+            "identifier": "[1,\\"file:///test.mcdoc\\",\\"binder\\"]",
+            "source": 1,
+            "access": [
               {
+                "visibility": 3
+              }
+            ],
+            "origin": {
+              "uri": "file:///test.mcdoc",
+              "contributor": "binder"
+            },
+            "data": {
+              "typeDef": {
                 "kind": "struct",
                 "fields": [
                   {
@@ -66,160 +175,141 @@ exports[`mcdoc __fixture__ > union/number range 1`] = `
                   }
                 ]
               }
-            ]
-          }
-        },
-        "subcategory": "type_alias",
-        "definition": [
-          {
-            "uri": "file:///test.mcdoc",
-            "range": {
-              "start": 5,
-              "end": 10
-            },
-            "posRange": {
-              "start": {
-                "line": 0,
-                "character": 5
-              },
-              "end": {
-                "line": 0,
-                "character": 10
-              }
-            },
-            "fullRange": {
-              "start": 0,
-              "end": 96
-            },
-            "fullPosRange": {
-              "start": {
-                "line": 0,
-                "character": 0
-              },
-              "end": {
-                "line": 7,
-                "character": 1
-              }
-            },
-            "contributor": "binder"
-          }
-        ]
-      },
-      "::test::<anonymous 0>": {
-        "data": {
-          "typeDef": {
-            "kind": "struct",
-            "fields": [
-              {
-                "kind": "pair",
-                "key": "min_inclusive",
-                "type": {
-                  "kind": "int"
-                }
-              },
-              {
-                "kind": "pair",
-                "key": "max_inclusive",
-                "type": {
-                  "kind": "int"
-                }
-              }
-            ]
-          }
-        },
-        "subcategory": "struct",
-        "definition": [
-          {
-            "uri": "file:///test.mcdoc",
-            "range": {
-              "start": 37,
-              "end": 43
-            },
-            "posRange": {
-              "start": {
-                "line": 3,
-                "character": 1
-              },
-              "end": {
-                "line": 3,
-                "character": 7
-              }
-            },
-            "contributor": "binder"
+            }
           }
         ],
+        "usages": {
+          "definition": [
+            {
+              "uri": "file:///test.mcdoc",
+              "range": {
+                "start": 37,
+                "end": 43
+              },
+              "posRange": {
+                "start": {
+                  "line": 3,
+                  "character": 1
+                },
+                "end": {
+                  "line": 3,
+                  "character": 7
+                }
+              },
+              "contributor": "binder",
+              "contributionId": "[1,\\"file:///test.mcdoc\\",\\"binder\\"]"
+            }
+          ]
+        },
+        "subcategory": "struct",
         "members": {
           "min_inclusive": {
-            "definition": [
+            "contributions": [
               {
-                "uri": "file:///test.mcdoc",
-                "range": {
-                  "start": 48,
-                  "end": 61
-                },
-                "posRange": {
-                  "start": {
-                    "line": 4,
-                    "character": 2
-                  },
-                  "end": {
-                    "line": 4,
-                    "character": 15
+                "identifier": "[1,\\"file:///test.mcdoc\\",\\"binder\\"]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
                   }
-                },
-                "fullRange": {
-                  "start": 48,
-                  "end": 66
-                },
-                "fullPosRange": {
-                  "start": {
-                    "line": 4,
-                    "character": 2
-                  },
-                  "end": {
-                    "line": 4,
-                    "character": 20
-                  }
-                },
-                "contributor": "binder"
+                ],
+                "origin": {
+                  "uri": "file:///test.mcdoc",
+                  "contributor": "binder"
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "file:///test.mcdoc",
+                  "range": {
+                    "start": 48,
+                    "end": 61
+                  },
+                  "posRange": {
+                    "start": {
+                      "line": 4,
+                      "character": 2
+                    },
+                    "end": {
+                      "line": 4,
+                      "character": 15
+                    }
+                  },
+                  "fullRange": {
+                    "start": 48,
+                    "end": 66
+                  },
+                  "fullPosRange": {
+                    "start": {
+                      "line": 4,
+                      "character": 2
+                    },
+                    "end": {
+                      "line": 4,
+                      "character": 20
+                    }
+                  },
+                  "contributor": "binder",
+                  "contributionId": "[1,\\"file:///test.mcdoc\\",\\"binder\\"]"
+                }
+              ]
+            }
           },
           "max_inclusive": {
-            "definition": [
+            "contributions": [
               {
-                "uri": "file:///test.mcdoc",
-                "range": {
-                  "start": 70,
-                  "end": 83
-                },
-                "posRange": {
-                  "start": {
-                    "line": 5,
-                    "character": 2
-                  },
-                  "end": {
-                    "line": 5,
-                    "character": 15
+                "identifier": "[1,\\"file:///test.mcdoc\\",\\"binder\\"]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
                   }
-                },
-                "fullRange": {
-                  "start": 70,
-                  "end": 88
-                },
-                "fullPosRange": {
-                  "start": {
-                    "line": 5,
-                    "character": 2
-                  },
-                  "end": {
-                    "line": 5,
-                    "character": 20
-                  }
-                },
-                "contributor": "binder"
+                ],
+                "origin": {
+                  "uri": "file:///test.mcdoc",
+                  "contributor": "binder"
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "file:///test.mcdoc",
+                  "range": {
+                    "start": 70,
+                    "end": 83
+                  },
+                  "posRange": {
+                    "start": {
+                      "line": 5,
+                      "character": 2
+                    },
+                    "end": {
+                      "line": 5,
+                      "character": 15
+                    }
+                  },
+                  "fullRange": {
+                    "start": 70,
+                    "end": 88
+                  },
+                  "fullPosRange": {
+                    "start": {
+                      "line": 5,
+                      "character": 2
+                    },
+                    "end": {
+                      "line": 5,
+                      "character": 20
+                    }
+                  },
+                  "contributor": "binder",
+                  "contributionId": "[1,\\"file:///test.mcdoc\\",\\"binder\\"]"
+                }
+              ]
+            }
           }
         }
       }

@@ -3,99 +3,153 @@ exports[`mcdoc __fixture__ > duplicated path with implicit use statement binding
   "global": {
     "mcdoc": {
       "::module": {
-        "subcategory": "module",
-        "definition": [
+        "contributions": [
           {
-            "uri": "file:///module.mcdoc",
-            "range": {
-              "start": 0,
-              "end": 0
-            },
-            "posRange": {
-              "start": {
-                "line": 0,
-                "character": 0
-              },
-              "end": {
-                "line": 0,
-                "character": 0
+            "identifier": "[1,\\"file:///module.mcdoc\\",\\"uri_binder\\"]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
               }
+            ],
+            "origin": {
+              "uri": "file:///module.mcdoc",
+              "contributor": "uri_binder"
             },
-            "contributor": "uri_binder"
+            "data": {
+              "nextAnonymousIndex": 0
+            }
           }
         ],
-        "data": {
-          "nextAnonymousIndex": 0
-        }
+        "usages": {
+          "definition": [
+            {
+              "uri": "file:///module.mcdoc",
+              "range": {
+                "start": 0,
+                "end": 0
+              },
+              "posRange": {
+                "start": {
+                  "line": 0,
+                  "character": 0
+                },
+                "end": {
+                  "line": 0,
+                  "character": 0
+                }
+              },
+              "contributor": "uri_binder",
+              "contributionId": "[1,\\"file:///module.mcdoc\\",\\"uri_binder\\"]"
+            }
+          ]
+        },
+        "subcategory": "module"
       },
       "::client": {
-        "subcategory": "module",
-        "definition": [
+        "contributions": [
           {
-            "uri": "file:///client.mcdoc",
-            "range": {
-              "start": 0,
-              "end": 0
-            },
-            "posRange": {
-              "start": {
-                "line": 0,
-                "character": 0
-              },
-              "end": {
-                "line": 0,
-                "character": 0
+            "identifier": "[1,\\"file:///client.mcdoc\\",\\"uri_binder\\"]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
               }
+            ],
+            "origin": {
+              "uri": "file:///client.mcdoc",
+              "contributor": "uri_binder"
             },
-            "contributor": "uri_binder"
+            "data": {
+              "nextAnonymousIndex": 0
+            }
           }
         ],
-        "data": {
-          "nextAnonymousIndex": 0
-        }
+        "usages": {
+          "definition": [
+            {
+              "uri": "file:///client.mcdoc",
+              "range": {
+                "start": 0,
+                "end": 0
+              },
+              "posRange": {
+                "start": {
+                  "line": 0,
+                  "character": 0
+                },
+                "end": {
+                  "line": 0,
+                  "character": 0
+                }
+              },
+              "contributor": "uri_binder",
+              "contributionId": "[1,\\"file:///client.mcdoc\\",\\"uri_binder\\"]"
+            }
+          ]
+        },
+        "subcategory": "module"
       },
       "::module::Used": {
-        "data": {
-          "typeDef": {
-            "kind": "struct",
-            "fields": []
-          }
-        },
-        "subcategory": "struct",
-        "definition": [
+        "contributions": [
           {
-            "uri": "file:///module.mcdoc",
-            "range": {
-              "start": 7,
-              "end": 11
-            },
-            "posRange": {
-              "start": {
-                "line": 0,
-                "character": 7
-              },
-              "end": {
-                "line": 0,
-                "character": 11
+            "identifier": "[1,\\"file:///module.mcdoc\\",\\"binder\\"]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
               }
+            ],
+            "origin": {
+              "uri": "file:///module.mcdoc",
+              "contributor": "binder"
             },
-            "fullRange": {
-              "start": 0,
-              "end": 14
-            },
-            "fullPosRange": {
-              "start": {
-                "line": 0,
-                "character": 0
-              },
-              "end": {
-                "line": 0,
-                "character": 14
+            "data": {
+              "typeDef": {
+                "kind": "struct",
+                "fields": []
               }
-            },
-            "contributor": "binder"
+            }
           }
-        ]
+        ],
+        "usages": {
+          "definition": [
+            {
+              "uri": "file:///module.mcdoc",
+              "range": {
+                "start": 7,
+                "end": 11
+              },
+              "posRange": {
+                "start": {
+                  "line": 0,
+                  "character": 7
+                },
+                "end": {
+                  "line": 0,
+                  "character": 11
+                }
+              },
+              "fullRange": {
+                "start": 0,
+                "end": 14
+              },
+              "fullPosRange": {
+                "start": {
+                  "line": 0,
+                  "character": 0
+                },
+                "end": {
+                  "line": 0,
+                  "character": 14
+                }
+              },
+              "contributor": "binder",
+              "contributionId": "[1,\\"file:///module.mcdoc\\",\\"binder\\"]"
+            }
+          ]
+        },
+        "subcategory": "struct"
       }
     }
   },
@@ -272,53 +326,59 @@ exports[`mcdoc __fixture__ > duplicated path with implicit use statement binding
       "locals": {
         "mcdoc": {
           "::client::Used": {
+            "isLocal": true,
             "category": "mcdoc",
             "identifier": "::client::Used",
             "path": [
               "::client::Used"
             ],
-            "subcategory": "use_statement_binding",
-            "visibility": 1,
-            "data": {
-              "target": [
-                "used",
-                "Used"
+            "contributions": [
+              {
+                "data": {
+                  "target": [
+                    "used",
+                    "Used"
+                  ]
+                }
+              }
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "file:///client.mcdoc",
+                  "range": {
+                    "start": 17,
+                    "end": 21
+                  },
+                  "posRange": {
+                    "start": {
+                      "line": 0,
+                      "character": 17
+                    },
+                    "end": {
+                      "line": 0,
+                      "character": 21
+                    }
+                  },
+                  "fullRange": {
+                    "start": 0,
+                    "end": 23
+                  },
+                  "fullPosRange": {
+                    "start": {
+                      "line": 0,
+                      "character": 0
+                    },
+                    "end": {
+                      "line": 2,
+                      "character": 0
+                    }
+                  },
+                  "contributor": "binder"
+                }
               ]
             },
-            "definition": [
-              {
-                "uri": "file:///client.mcdoc",
-                "range": {
-                  "start": 17,
-                  "end": 21
-                },
-                "posRange": {
-                  "start": {
-                    "line": 0,
-                    "character": 17
-                  },
-                  "end": {
-                    "line": 0,
-                    "character": 21
-                  }
-                },
-                "fullRange": {
-                  "start": 0,
-                  "end": 23
-                },
-                "fullPosRange": {
-                  "start": {
-                    "line": 0,
-                    "character": 0
-                  },
-                  "end": {
-                    "line": 2,
-                    "character": 0
-                  }
-                },
-                "contributor": "binder"
-              }
-            ]
+            "subcategory": "use_statement_binding"
           }
         }
       },
