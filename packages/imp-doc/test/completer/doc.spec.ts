@@ -254,6 +254,15 @@ describe('directive suggestion policy', () => {
 		t.assert.ok(labels.includes('@chatonly'))
 		t.assert.ok(!labels.some(label => ['@void', '@result', '@success'].includes(label)))
 	})
+	it('uses the same nested suggestions and duplicate rules for aliases', t => {
+		const text = 'say hi\n#> @api function demo:test\n# @return\n#  @result value\n'
+		t.assert.deepEqual(complete(text + '#  @|').labels, ['@success', '@void'])
+		const { labels } = complete(text + '# @|')
+		t.assert.equal(labels.includes('@reads'), true)
+		for (const label of ['@returns', '@public', '@return', '@api']) {
+			t.assert.equal(labels.includes(label), false, label)
+		}
+	})
 	it('retains the child being edited and filters its used siblings', t => {
 		const { labels } = complete(
 			'say hi\n#> function demo:test\n# @returns\n#  @res|ult hello\n#  @success yes',

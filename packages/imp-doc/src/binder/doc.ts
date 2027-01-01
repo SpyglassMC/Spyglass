@@ -158,7 +158,10 @@ function handleDocDirective(
 	}
 	if (!directive.allowDuplicates && seenDirectives.has(identifier)) {
 		ctx.err.report(
-			localize('mcfunction.doc.directive.diagnostic.duplicate', localeQuote(identifier)),
+			localize(
+				'mcfunction.doc.directive.diagnostic.duplicate',
+				localeQuote(occurrence.alias ?? identifier),
+			),
 			occurrence.identifierRange,
 			core.ErrorSeverity.Warning,
 		)

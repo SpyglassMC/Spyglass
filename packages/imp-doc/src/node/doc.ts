@@ -31,6 +31,7 @@ export interface DocNode extends core.AstNode {
 export interface DocDirectiveNode extends core.AstNode {
 	type: 'impdoc:directive'
 	identifier: string
+	alias?: string
 	children: core.AstNode[]
 	identifierRange: core.Range
 	arguments: string[]

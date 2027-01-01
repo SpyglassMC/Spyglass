@@ -66,6 +66,7 @@ export interface DocTargets {
 export interface DocDirective {
 	/** Its identifier, for example, `public` */
 	readonly identifier: string
+	readonly aliasOf?: string
 	/** If present, limit doc targets that can use this doc directive*/
 	readonly allowedTargets?: readonly string[]
 	/** If this directive is an access modifier */
@@ -286,11 +287,14 @@ function parseDirective(
 	// skip initial '@'
 	src.skip()
 	const identifier = src.readUntil(...core.Whitespaces)
+	const registered = getDocDirective(ctx.meta, identifier)
+	const aliasOf = registered?.aliasOf
 	const identifierRange = core.Range.create(cursorStart, src)
 	const node: DocDirectiveNode = {
 		type: 'impdoc:directive',
 		range: core.Range.create(cursorStart, src),
-		identifier,
+		identifier: aliasOf ?? identifier,
+		...(aliasOf ? { alias: identifier } : {}),
 		identifierRange,
 		arguments: [],
 		children: [],
@@ -299,7 +303,7 @@ function parseDirective(
 		valid: false,
 	}
 	if (!isInline) {
-		const directive = getDocDirective(ctx.meta, identifier)
+		const directive = aliasOf ? getDocDirective(ctx.meta, aliasOf) : registered
 		const input: DocDirectiveParserContext = {
 			caller,
 			indent,
@@ -344,7 +348,7 @@ function parseDirective(
 					return undefined
 				}
 				const childIdentifier = next.readUntil(...core.Whitespaces)
-				if (!accepts(childIdentifier)) {
+				if (!accepts(getDocDirective(ctx.meta, childIdentifier)?.aliasOf ?? childIdentifier)) {
 					return undefined
 				}
 				src.cursor = suggestionStart
@@ -374,17 +378,19 @@ function validateDirective(
 	target: DocTargets | undefined,
 	ctx: core.ParserContext,
 ): boolean {
+	const identifier = node.alias ?? node.identifier
 	const docDirective = getDocDirective(ctx.meta, node.identifier)
 	if (!docDirective) {
 		// Do not report an error for unknown directives for compatibility
 		return true
 	}
-	node.hover = getDirectiveDescription(docDirective)
+	const alias = node.alias && getDocDirective(ctx.meta, node.alias)
+	node.hover = getDirectiveDescription(alias || docDirective)
 	if (target && !isDocDirectiveAllowed(docDirective, target)) {
 		ctx.err.report(
 			localize(
 				'mcfunction.doc.directive.diagnostic.disallowed',
-				localeQuote(node.identifier),
+				localeQuote(identifier),
 				localeQuote(target.identifier),
 			),
 			node,
@@ -397,7 +403,7 @@ function validateDirective(
 	}
 	if (!node.isInline && docDirective.hasMandatoryArgument && !node.arguments.length) {
 		ctx.err.report(
-			localize('mcfunction.doc.directive.diagnostic.argument', localeQuote(node.identifier)),
+			localize('mcfunction.doc.directive.diagnostic.argument', localeQuote(identifier)),
 			node.identifierRange,
 		)
 		return false

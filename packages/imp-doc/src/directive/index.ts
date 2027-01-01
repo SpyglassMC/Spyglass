@@ -76,6 +76,7 @@ function DirectiveAlias(alias: string, parent: DefaultDocDirective): DefaultDocD
 		}),
 		{
 			identifier: alias,
+			aliasOf: parent.identifier,
 			includeInSuggestion: () => false,
 		},
 	)
