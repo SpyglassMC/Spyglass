@@ -21,6 +21,7 @@ import {
 	NbtResourceNode,
 	ParticleNode,
 } from '../node/index.js'
+import type { NbtParserOptions } from '../tree/index.js'
 
 const entry: core.Checker<mcf.McfunctionNode> = (node, ctx) => {
 	const parts = dissectUri(ctx.doc.uri, ctx)
@@ -204,10 +205,11 @@ function nbtChecker(
 		switch (node.properties.dispatcher) {
 			case 'minecraft:entity':
 				if (nbt.NbtCompoundNode.is(tag)) {
-					const types =
-						(EntityNode.is(dispatchedBy) || core.ResourceLocationNode.is(dispatchedBy))
-							? getTypesFromEntity(dispatchedBy, ctx)
-							: undefined
+					const types = getEntityDataTypes(dispatchedBy, node.properties, ctx)
+					if (types?.length === 0) {
+						core.checker.fallbackSync(tag, ctx)
+						break
+					}
 					nbt.checker.index('minecraft:entity', types, {
 						isPredicate: node.properties.isPredicate,
 						isMerge: node.properties.isMerge,
@@ -309,10 +311,11 @@ export function nbtPathChecker(dispatchedBy?: core.AstNode): core.SyncChecker<Nb
 		const path = node.children[0]
 		switch (node.properties.dispatcher) {
 			case 'minecraft:entity':
-				const types =
-					(EntityNode.is(dispatchedBy) || core.ResourceLocationNode.is(dispatchedBy))
-						? getTypesFromEntity(dispatchedBy, ctx)
-						: undefined
+				const types = getEntityDataTypes(dispatchedBy, node.properties, ctx)
+				if (types?.length === 0) {
+					core.checker.fallbackSync(path, ctx)
+					break
+				}
 				nbt.checker.path('minecraft:entity', types)(path, ctx)
 				break
 			case 'minecraft:block':
@@ -347,6 +350,29 @@ const particle: core.SyncChecker<ParticleNode> = (node, ctx) => {
 	}
 }
 // #endregion
+
+function getEntityDataTypes(
+	entity: core.AstNode | undefined,
+	options: NbtParserOptions,
+	ctx: core.CheckerContext,
+): core.FullResourceLocation[] | undefined {
+	let types = EntityNode.is(entity) || core.ResourceLocationNode.is(entity)
+		? getTypesFromEntity(entity, ctx)
+		: undefined
+	if (!options.isMerge && options.accessType !== core.SymbolAccessType.Write) {
+		return types?.length ? types : undefined
+	}
+
+	// Player NBT is read-only. Expand unresolved selectors before filtering.
+	// The NBT checker treats [] as all types, so callers must handle an empty result.
+	if (!types?.length) {
+		const dispatcher = ctx.symbols.query(ctx.doc, 'mcdoc/dispatcher', 'minecraft:entity').symbol
+		types = Object.entries(dispatcher?.members ?? {})
+			.filter(([, member]) => mcdoc.binder.TypeDefSymbolData.is(member.data))
+			.map(([key]) => core.ResourceLocation.lengthen(key))
+	}
+	return types.filter(type => type !== 'minecraft:player')
+}
 
 function getTypesFromEntity(
 	entity: EntityNode | core.ResourceLocationNode,
