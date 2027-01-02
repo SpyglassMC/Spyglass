@@ -6,6 +6,29 @@ import { registerDocDirective } from '../../lib/index.js'
 import { directive, root, setup } from '../utils.ts'
 
 describe('doc declarations and visibility', () => {
+	for (const newline of ['\n', '\r\n']) {
+		it('preserves description lines and paragraphs: ' + JSON.stringify(newline), t => {
+			const env = setup()
+			const text = [
+				'say hi',
+				'#> objective coins First',
+				'# Second',
+				'# ',
+				'# Third',
+				'# Fourth',
+			].join(newline)
+			const { node } = env.declaration(root + 'doc.mcfunction', '', text)
+			t.assert.equal(node.commentDescription, ' First\n Second\n \n Third\n Fourth')
+			t.assert.equal(env.view(root)?.desc, ' First\\\n Second\n \n Third\\\n Fourth')
+		})
+	}
+	it('keeps fenced code intact in descriptions', t => {
+		const env = setup()
+		const code = ' ~~~mcfunction\n say hi\n say bye\n ~~~'
+		const text = 'say hi\n#> objective coins\n#' + code.replaceAll('\n', '\n#')
+		env.declaration(root + 'doc.mcfunction', '', text)
+		t.assert.equal(env.view(root)?.desc, code)
+	})
 	it('shares usages between public doc overrides and restores metadata after deleting the winning doc', t => {
 		const env = setup()
 		env.declaration(root + 'first.mcfunction', '')

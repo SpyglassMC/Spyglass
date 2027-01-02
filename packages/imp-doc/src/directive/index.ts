@@ -2,6 +2,7 @@ import * as core from '@spyglassmc/core'
 import { localeQuote, localize } from '@spyglassmc/locales'
 import * as mcdoc from '@spyglassmc/mcdoc'
 import { getCurrentFunctionID } from '../function.js'
+import { formatComment, NewLine } from '../markdown.js'
 import type { DocAccess, DocDirectiveNode, DocNode } from '../node/doc.js'
 import {
 	type DocDirective,
@@ -127,7 +128,7 @@ class HandlesDirective extends CommandTreeDocDirective {
 	): DocDirectiveReturn {
 		let desc: string = italic('@' + this.identifier + ' ' + directive.arguments[0])
 			+ space(code(directive.arguments.slice(1).join(' ')))
-		desc += dashIfNotEmpty(directive.inputComment)
+		desc += dashIfNotEmpty(formatComment(directive.inputComment))
 		return {
 			desc: [desc],
 		}
@@ -275,7 +276,7 @@ class ContextDirective extends CommandTreeDocDirective {
 		let desc: string = italic('@' + this.identifier) + ' '
 			+ wellKnownContext
 			+ dashIfNotEmpty(context_description)
-		desc += dashIfNotEmpty(directive.inputComment)
+		desc += dashIfNotEmpty(formatComment(directive.inputComment))
 		return {
 			desc: [desc],
 		}
@@ -296,7 +297,7 @@ class ReadsDirective extends CommandTreeDocDirective {
 			+ italic(directive.arguments[0])
 			+ ' '
 			+ code(directive.arguments.slice(1).join(' '))
-		desc += Dash + (directive.inputComment ?? '')
+		desc += Dash + formatComment(directive.inputComment)
 		return {
 			desc: [desc],
 		}
@@ -317,7 +318,7 @@ class WritesDirective extends CommandTreeDocDirective {
 			+ italic(directive.arguments[0])
 			+ ' '
 			+ code(directive.arguments.slice(1).join(' '))
-		desc += dashIfNotEmpty(directive.inputComment)
+		desc += dashIfNotEmpty(formatComment(directive.inputComment))
 		return {
 			desc: [desc],
 		}
@@ -338,7 +339,7 @@ class InputDirective extends CommandTreeDocDirective {
 			+ italic(directive.arguments[0])
 			+ ' '
 			+ code(directive.arguments.slice(1).join(' '))
-		desc += dashIfNotEmpty(directive.inputComment)
+		desc += dashIfNotEmpty(formatComment(directive.inputComment))
 		return {
 			desc: [desc],
 		}
@@ -591,7 +592,6 @@ class MacroDirective extends McdocDirective {
 }
 
 const Indent: string = '\u00A0\u00A0\u00A0\u00A0'
-const NewLine: string = '\\\n'
 const Dash: string = ' — '
 
 function code(str: string | undefined): string {

@@ -1,5 +1,6 @@
 import * as core from '@spyglassmc/core'
 import { localeQuote, localize } from '@spyglassmc/locales'
+import { formatComment } from '../markdown.js'
 import type { DocDirectiveNode, DocNode } from '../node/doc.js'
 import {
 	type DocDirectiveReturn,
@@ -68,9 +69,8 @@ export const bindDoc = core.AsyncBinder.create<DocNode>(async (node, ctx) => {
 			}
 		}
 	}
-	node.description = [node.commentDescription, ...descriptions].filter(value =>
-		value !== undefined && value !== ''
-	)
+	node.description = [formatComment(node.commentDescription), ...descriptions]
+		.filter(value => value !== '')
 		.join('\n\n') || undefined
 	docTarget.binder(node, ctx)
 })

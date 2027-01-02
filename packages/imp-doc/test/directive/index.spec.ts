@@ -39,10 +39,44 @@ describe('directive controlled input', () => {
 				env.node.docDirectives[0].inputComment,
 				'First line\nDeeper line\n\nLast line',
 			)
+			t.assert.equal(
+				env.node.description?.endsWith('First line\\\nDeeper line\n\nLast line'),
+				true,
+			)
 			t.assert.equal(env.node.commentDescription?.includes('Outside'), true)
 			t.assert.equal(env.node.commentDescription?.includes('Still outside'), true)
 		})
 	}
+	for (
+		const input of [
+			'input score @s test',
+			'reads storage demo:ram',
+			'writes score @s test',
+			'handles function demo:caller',
+			'context player',
+		]
+	) {
+		it('preserves line breaks in the symbol description for @' + input, t => {
+			const env = parseAndBind([
+				'say hi',
+				'#> function demo:test',
+				'# @' + input,
+				'#  One',
+				'#  Two',
+				'#  Three',
+			].join('\n'))
+			t.assert.deepEqual(env.errors, [])
+			const symbols = new core.SymbolService(env.project.symbolStorage)
+			const view = symbols.query(root, 'function', 'demo:test').symbolView
+			t.assert.equal(view?.desc?.endsWith('One\\\nTwo\\\nThree'), true)
+		})
+	}
+	it('keeps explicit Markdown breaks in directive descriptions', t => {
+		const { node } = parseAndBind(
+			'say hi\n#> function demo:test\n# @input score @s test\n#  One\\\n#  Two  \n#  Three',
+		)
+		t.assert.equal(node.description?.endsWith('One\\\nTwo  \nThree'), true)
+	})
 	it('leaves an equally indented comment outside the input', t => {
 		const { node } = parseAndBind('#>function demo:self\n#@input score @s counter\n#Description')
 		t.assert.equal(node.docDirectives[0].inputComment, undefined)
@@ -58,7 +92,7 @@ describe('directive controlled input', () => {
 			'#    @result other param',
 		].join('\n'))
 		t.assert.deepEqual(env.errors, [])
-		const expected = ' Intro\n Continued\n\n*@returns* — score sometparam\\\n'
+		const expected = ' Intro\\\n Continued\n\n*@returns* — score sometparam\\\n'
 			+ '\u00a0\u00a0\u00a0\u00a0**result** — other param\\\n'
 			+ '\u00a0\u00a0\u00a0\u00a0**success** — some   param'
 		t.assert.equal(env.node.description, expected)
