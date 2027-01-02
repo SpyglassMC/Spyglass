@@ -42,6 +42,7 @@ There's no support for multiple config files or inheriting/overriding config fil
 		"gameVersion": "Auto",
 		"language": "Default",
 		"permissionLevel": 2,
+		"allowPlayerNbtWrites": false,
 		"plugins": [],
 		"enableSymbolCache": false,
 		"enableMcdocCaching": false,
@@ -117,6 +118,10 @@ There's no support for multiple config files or inheriting/overriding config fil
 https://github.com/SpyglassMC/Spyglass/blob/main/packages/core/src/service/Config.ts#L15
 
 == Environment Settings
+
+Set `env.allowPlayerNbtWrites` to `true` if a server mod lets commands modify player NBT.
+By default, Spyglass excludes player fields from write targets in `data` and `execute store` commands.
+This setting does not affect reads.
 
 TODO: Find a way to generate the docs and the `Config` interfaces from one single source of truth.
 

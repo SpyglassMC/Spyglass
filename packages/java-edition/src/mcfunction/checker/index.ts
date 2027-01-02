@@ -359,11 +359,14 @@ function getEntityDataTypes(
 	let types = EntityNode.is(entity) || core.ResourceLocationNode.is(entity)
 		? getTypesFromEntity(entity, ctx)
 		: undefined
-	if (!options.isMerge && options.accessType !== core.SymbolAccessType.Write) {
+	if (
+		ctx.config.env.allowPlayerNbtWrites === true
+		|| (!options.isMerge && options.accessType !== core.SymbolAccessType.Write)
+	) {
 		return types?.length ? types : undefined
 	}
 
-	// Player NBT is read-only. Expand unresolved selectors before filtering.
+	// Player NBT is read-only in vanilla. Expand unresolved selectors before filtering.
 	// The NBT checker treats [] as all types, so callers must handle an empty result.
 	if (!types?.length) {
 		const dispatcher = ctx.symbols.query(ctx.doc, 'mcdoc/dispatcher', 'minecraft:entity').symbol

@@ -38,8 +38,13 @@ describe('entity data completions', async () => {
 		moduleIdentifier: '::test',
 	})
 
+	const moddedProject = {
+		...project,
+		config: core.ConfigService.merge(project.config, { env: { allowPlayerNbtWrites: true } }),
+	}
+
 	// Build just this command branch with the real Java Edition argument options.
-	function complete(path: string, input: string) {
+	function complete(path: string, input: string, data = project) {
 		const tree: mcf.RootTreeNode = { type: 'root' }
 		let parent: mcf.TreeNode = tree
 		let patch: mcf.PartialTreeNode = getPatch('1.21.5')
@@ -64,10 +69,10 @@ describe('entity data completions', async () => {
 		const doc = TextDocument.create('test.mcfunction', '', 0, content)
 		const ast = mcf.command(tree, argument)(
 			new core.Source(content),
-			core.ParserContext.create(project, { doc }),
+			core.ParserContext.create(data, { doc }),
 		)
-		command(ast, core.CheckerContext.create(project, { doc }))
-		const ctx = core.CompleterContext.create(project, { doc, offset })
+		command(ast, core.CheckerContext.create(data, { doc }))
+		const ctx = core.CompleterContext.create(data, { doc, offset })
 		return mcf.completer.command(tree, getMockNodes)(ast, ctx).map(item => item.label).sort()
 	}
 
@@ -83,6 +88,10 @@ describe('entity data completions', async () => {
 		it(`excludes player fields from ${input}`, () => {
 			assert.deepEqual(complete(path, input), ['Milk', 'Saddle'])
 		})
+
+		it(`includes player fields in ${input} when player NBT writes are enabled`, () => {
+			assert.deepEqual(complete(path, input, moddedProject), ['Milk', 'Saddle', 'SelectedItem'])
+		})
 	}
 
 	it('preserves selector restrictions on writes', () => {
@@ -92,11 +101,19 @@ describe('entity data completions', async () => {
 		assert.deepEqual(complete('data remove entity target path', 'data remove entity @p |'), [])
 	})
 
+	it('preserves selector restrictions when player NBT writes are enabled', () => {
+		const merge = 'data merge entity target nbt'
+		assert.deepEqual(complete(merge, 'data merge entity @p {|}', moddedProject), ['SelectedItem'])
+		assert.deepEqual(complete(merge, 'data merge entity @s[type=pig] {|}', moddedProject), [
+			'Saddle',
+		])
+	})
+
 	it('still suggests writable fields for unresolved entity tags', () => {
-		assert.deepEqual(
-			complete('data remove entity target path', 'data remove entity @s[type=#test:animals] |'),
-			['Milk', 'Saddle'],
-		)
+		const path = 'data remove entity target path'
+		const input = 'data remove entity @s[type=#test:animals] |'
+		assert.deepEqual(complete(path, input), ['Milk', 'Saddle'])
+		assert.deepEqual(complete(path, input, moddedProject), ['Milk', 'Saddle', 'SelectedItem'])
 	})
 
 	it('keeps player fields for reads, including the source of a modification', () => {

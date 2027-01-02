@@ -188,6 +188,11 @@
 					"minimum": 1,
 					"maximum": 4
 				},
+				"allowPlayerNbtWrites": {
+					"type": "boolean",
+					"default": false,
+					"description": "Include player NBT fields in write commands for servers that allow editing player data."
+				},
 				"plugins": {
 					"type": "array",
 					"items": {
