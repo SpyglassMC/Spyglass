@@ -422,12 +422,7 @@ connection.onDefinition(async ({ textDocument: { uri }, position }) => {
 		return undefined
 	}
 	const { doc, node } = docAndNode
-	const ans = await service.getSymbolLocations(node, doc, toCore.offset(position, doc), [
-		'definition',
-		'declaration',
-		'implementation',
-		'typeDefinition',
-	])
+	const ans = await service.getDefinitionLocations(node, doc, toCore.offset(position, doc))
 	return toLS.locationLink(ans, doc, capabilities.textDocument?.definition?.linkSupport)
 })
 connection.onImplementation(async ({ textDocument: { uri }, position }) => {
@@ -492,12 +487,25 @@ connection.onDocumentSymbol(async ({ textDocument: { uri } }) => {
 		return undefined
 	}
 	const { doc, node } = docAndNode
-	return toLS.documentSymbolsFromTables(
-		[service.project.symbols.global, ...core.AstNode.getLocalsToLeaves(node)],
-		doc,
-		capabilities.textDocument?.documentSymbol?.hierarchicalDocumentSymbolSupport,
-		capabilities.textDocument?.documentSymbol?.symbolKind?.valueSet,
-	)
+	const hierarchicalSupport = capabilities.textDocument?.documentSymbol
+		?.hierarchicalDocumentSymbolSupport
+	const supportedKinds = capabilities.textDocument?.documentSymbol?.symbolKind?.valueSet
+	return [
+		...toLS.documentSymbolsFromSymbols(
+			new core.SymbolService(service.project.symbolStorage)
+				.getSymbolsInFile(doc.uri)
+				.filter(symbol => !symbol.parentSymbol),
+			doc,
+			hierarchicalSupport,
+			supportedKinds,
+		),
+		...toLS.documentSymbolsFromTables(
+			[...core.LocalSymbol.getLocalsToLeaves(node)],
+			doc,
+			hierarchicalSupport,
+			supportedKinds,
+		),
+	]
 })
 
 connection.onHover(async ({ textDocument: { uri }, position }) => {
@@ -610,7 +618,7 @@ connection.onSignatureHelp(async ({ textDocument: { uri }, position }) => {
 
 connection.onWorkspaceSymbol(({ query }) => {
 	return toLS.symbolInformationArrayFromTable(
-		service.project.symbols.global,
+		service.project.symbolStorage.global,
 		query,
 		capabilities.textDocument?.documentSymbol?.symbolKind?.valueSet,
 	)

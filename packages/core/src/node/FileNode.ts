@@ -1,11 +1,11 @@
 import type { AstNode } from '../node/index.js'
 import type { LanguageError } from '../source/index.js'
-import type { SymbolTable } from '../symbol/index.js'
+import type { LocalSymbolTable } from '../symbol/index.js'
 
 export interface FileNode<CN extends AstNode> extends AstNode {
 	readonly type: 'file'
 	readonly children: CN[]
-	locals: SymbolTable
+	locals: LocalSymbolTable
 	parserErrors: readonly LanguageError[]
 	/**
 	 * Only exists when the file has been bound.

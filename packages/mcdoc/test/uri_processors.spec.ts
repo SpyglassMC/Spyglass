@@ -46,7 +46,7 @@ describe('mcdoc uriBinder()', () => {
 			(t) => {
 				const ctx = UriBinderContext.create(mockProjectData({ roots: ['file:///root/'] }))
 				uriBinder(uris, ctx)
-				t.assert.snapshot(SymbolFormatter.stringifySymbolTable(ctx.symbols.global))
+				t.assert.snapshot(SymbolFormatter.stringifySymbolTable(ctx.symbols.storage.global))
 			},
 		)
 	}

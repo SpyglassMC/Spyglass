@@ -1,16 +1,24 @@
 import rfdc from 'rfdc'
+import type { LocalSymbol } from './local.js'
+import { cloneMetadata, linkOwned } from './util/link.js'
+import { storeUsages } from './util/location.js'
 // import { TypedEmitter } from 'tiny-typed-emitter'
 import type { TextDocument } from 'vscode-languageserver-textdocument'
 import type { DeepReadonly } from '../common/index.js'
 import { isIterable } from '../common/index.js'
 import { bigintJsonLosslessReplacer, bigintJsonLosslessReviver } from '../common/json.js'
-import type { RangeLike } from '../source/index.js'
-import { Location, PositionRange, Range } from '../source/index.js'
+import { Location, type PositionRange, Range, type RangeLike } from '../source/index.js'
 
 // #region Mcdoc Categories
 export const McdocCategories = Object.freeze(['mcdoc', 'mcdoc/dispatcher'] as const)
 export type McdocCategory = (typeof McdocCategories)[number]
 // #endregion
+
+export const SharedSymbolCategories: readonly string[] = McdocCategories
+
+export function isSharedSymbolCategory(category: string): boolean {
+	return SharedSymbolCategories.includes(category)
+}
 
 // #region Registry Categories
 // Data in `java-edition/src/binder/index.ts` may need to be updated when this section is changed.
@@ -348,21 +356,52 @@ export const enum SymbolAccessType {
 	Write,
 }
 
-export const enum SymbolVisibility {
-	Block,
-	File,
-	Public,
-	Restricted,
+//  In descending priority order
+export enum SymbolSourceType {
+	/** Explicitly declared */
+	Explicit,
+	/** Contributed through ordinary symbol binding. (default) */
+	Regular,
+	/** Predefined by a symbol registrar. */
+	Builtin,
 }
+
+export const SymbolVisibility = {
+	/** Visible inside a specific scope. Not exported */
+	Private: 0,
+	/** Visible inside a specific scope. Exported as dependency */
+	Protected: 1,
+	/** Visible within the entire project but not exported */
+	Internal: 2,
+	/** Visible everywhere. Exported as dependency */
+	Public: 3,
+} as const
+export type SymbolVisibility = (typeof SymbolVisibility)[keyof typeof SymbolVisibility]
+
+export type VisibilityRules = readonly [VisibilityRule, ...VisibilityRule[]]
+
+export type SymbolAccess =
+	| {
+		visibility: typeof SymbolVisibility.Public | typeof SymbolVisibility.Internal
+		visibleWithin?: never
+	}
+	| {
+		visibility: typeof SymbolVisibility.Private | typeof SymbolVisibility.Protected
+		visibleWithin: VisibilityRules
+	}
+
+export type SymbolAccessList = readonly [SymbolAccess, ...SymbolAccess[]]
 
 export interface SymbolPath {
 	category: string
 	path: readonly string[]
 }
 export namespace SymbolPath {
-	export function fromSymbol(symbol: DeepReadonly<Symbol>): SymbolPath
-	export function fromSymbol(symbol: DeepReadonly<Symbol> | undefined): SymbolPath | undefined
-	export function fromSymbol(symbol: DeepReadonly<Symbol> | undefined): SymbolPath | undefined {
+	export function fromSymbol(symbol: DeepReadonly<SymbolPath>): SymbolPath
+	export function fromSymbol(symbol: DeepReadonly<SymbolPath> | undefined): SymbolPath | undefined
+	export function fromSymbol(
+		symbol: DeepReadonly<SymbolPath> | undefined,
+	): SymbolPath | undefined {
 		return symbol ? { category: symbol.category, path: symbol.path } : undefined
 	}
 
@@ -397,40 +436,59 @@ export class SymbolPathCollector {
 }
 
 export interface SymbolMetadata {
+	/** Description of the symbol. */
+	desc?: string
+	deprecated?: boolean
 	/**
 	 * Custom information about this symbol that cannot be expressed by other fields.
 	 */
 	data?: unknown
 	/**
-	 * The documentation for this {@link Symbol}. May be edited by doc comments.
-	 */
-	desc?: string
-	/**
-	 * A map of symbols that are related to the current symbol. **Only** symbols defined in the global symbol table
-	 * (i.e. visibility is {@link SymbolVisibility.Public} or {@link SymbolVisibility.Restricted}) can be specified in this map.
+	 * A map of related symbols. Only symbols in the global symbol table can be specified here.
 	 */
 	relations?: { aliasOf?: SymbolPath; [relationship: string]: SymbolPath | undefined }
-	/**
-	 * An optional subcategory. Symbols under the same category but having different
-	 * subcategories may be used interchangeablely in certain context. e.g. both
-	 * mcdoc struct and mcdoc enums can be used to describe the type of a field,
-	 * but cannot be used in a `/function` command, so they should be put in a category
-	 * other than `mcdoc` (like `function`), and with different subcategories.
-	 */
-	subcategory?: string
-	/**
-	 * The visibility of this `Symbol`. Defaults to {@link SymbolVisibility.Public}.
-	 */
-	visibility?: SymbolVisibility
-	/**
-	 * An array of regular expressions in string form. Only exists if `visibility` is set to {@link SymbolVisibility.Restricted}.
-	 */
-	visibilityRestriction?: string[]
 }
+
+/** A source of metadata. */
+export interface SymbolContribution extends DeepReadonly<SymbolMetadata> {
+	readonly identifier: string
+	readonly source: SymbolSourceType
+	readonly origin: { readonly uri: string; readonly contributor?: string }
+	readonly importedFrom?: string
+	/** From where can this symbol be accessed. List cannot be empty,
+	 * each {@link SymbolVisibility} can only appear once. Matching any entry grants access. */
+	readonly access: DeepReadonly<SymbolAccessList>
+	/** Higher levels take precedence at equal visibility. Defaults to 0. */
+	readonly overrideLevel?: number
+}
+
+/** Visibility rules. Different checks are ANDed together within a single rule */
+export interface VisibilityRule {
+	/** Exact document URI */
+	uri?: string
+	/** Glob pattern matched against the document URI. */
+	glob?: string
+	/** Exact resource namespace. */
+	namespace?: string
+	/** Resource path excluding namespace. A trailing slash matches children only. */
+	path?: string
+}
+
+/** @internal */
+export type MutableSymbolUsages = Partial<Record<SymbolUsageType, SymbolLocation[]>>
+export type SymbolUsages = DeepReadonly<MutableSymbolUsages>
 
 export const SymbolUsageTypes = Object.freeze(
 	['definition', 'declaration', 'implementation', 'reference', 'typeDefinition'] as const,
 )
+
+/** The usage type of a symbol
+ * - `declaration`: The statement of existence of a symbol.
+ * - `implementation`: One way that the symbol may exist.
+ * - `definition`: Being both a `declaration` and an `implementation`.
+ * - `reference`: A usage of the symbol by some other part.
+ * - `typeDefinition`: The type definition.
+ */
 export type SymbolUsageType = (typeof SymbolUsageTypes)[number]
 export namespace SymbolUsageType {
 	export function is(value: unknown): value is SymbolUsageType {
@@ -438,21 +496,90 @@ export namespace SymbolUsageType {
 	}
 }
 
-export interface Symbol extends SymbolMetadata, Partial<Record<SymbolUsageType, SymbolLocation[]>> {
+export type Symbol = LocalSymbol | GlobalSymbol
+
+export interface SymbolBase<S extends Symbol = Symbol, M extends SymbolMap<S> = SymbolMap<S>> {
 	/**
 	 * The main category of this {@link Symbol}. Symbols in different categories are definitely
 	 * independent with each other. e.g. advancements and functions.
 	 */
 	category: string
+	/** A more specific kind within the category */
+	subcategory?: string
 	identifier: string
-	members?: SymbolMap
-	parentMap: SymbolMap
+	members?: M
+	parentMap: M
 	/**
 	 * The parent symbol of this symbol. Does not exist if the current symbol is not a member of another symbol.
 	 */
-	parentSymbol?: Symbol
+	parentSymbol?: S
 	path: readonly string[]
+	readonly contributions: readonly DeepReadonly<SymbolMetadata>[]
+	/** All recorded locations, before applying visibility and ownership rules. */
+	readonly usages: SymbolUsages
 }
+
+/** @internal Writable during table construction and inside SymbolStorage. */
+export interface MutableGlobalSymbol extends SymbolBase<MutableGlobalSymbol, MutableGlobalMap> {
+	isLocal?: false
+	contributions: SymbolContribution[]
+	usages: MutableSymbolUsages
+}
+
+export type GlobalSymbol = DeepReadonly<MutableGlobalSymbol>
+
+/** A read-only contextual projection of the symbol */
+export interface SymbolView
+	extends SymbolUsages, DeepReadonly<SymbolMetadata>, Readonly<SymbolPath>
+{
+	readonly symbol: Symbol
+	readonly identifier: string
+	readonly subcategory?: string
+}
+
+export interface SymbolLookupResult<S extends Symbol = Symbol> {
+	/**
+	 * The {@link SymbolMap} that contains the symbol. If `symbol` is `undefined`, this property will be the map that could
+	 * potentially store the symbol if it's ever created. `undefined` if no such map exists.
+	 */
+	parentMap: SymbolMap<S> | undefined
+	/**
+	 * The {@link Symbol} of which `symbol` is a member. If `symbol` is `undefined`, this property will be the symbol that could
+	 * potentially store the symbol as a member if it's ever created. `undefined` if no such symbol exists.
+	 */
+	parentSymbol: S | undefined
+	/**
+	 * The {@link Symbol} corresponding to the `path`. `undefined` if no such symbol exists.
+	 */
+	symbol: S | undefined
+}
+
+export function lookupSymbolInTable<S extends Symbol & { members?: SymbolMap<S> }>(
+	table: SymbolTable<S>,
+	category: string,
+	path: readonly string[],
+): SymbolLookupResult<S> {
+	let parentMap: SymbolMap<S> | undefined = table[category]
+	let parentSymbol: S | undefined
+	let symbol: S | undefined
+	for (let i = 0; i < path.length; i++) {
+		symbol = parentMap?.[path[i]]
+		if (!symbol) {
+			if (i !== path.length - 1) {
+				parentSymbol = undefined
+				parentMap = undefined
+			}
+			break
+		}
+		if (i === path.length - 1) {
+			break
+		}
+		parentSymbol = symbol
+		parentMap = symbol.members
+	}
+	return { parentSymbol, parentMap, symbol }
+}
+
 export namespace Symbol {
 	export function get(
 		table: SymbolTable | Iterable<SymbolTable>,
@@ -468,15 +595,14 @@ export namespace Symbol {
 			}
 			return undefined
 		}
-		// TODO
-		// const map = table[category]
-		// for (const p of path) {
-		// }
-		return undefined
+		return lookupSymbolInTable(table, category, path).symbol
 	}
 }
 
-export interface SymbolLocationMetadata {
+/** Properties of a usage supplied by its contributor. */
+export interface SymbolUsageMetadata {
+	/** Whether the existence of the file itself defines the symbol. */
+	fromFile?: boolean
 	/**
 	 * @default SymbolAccessType.Read
 	 */
@@ -499,19 +625,19 @@ export type SymbolLocationBuiltInContributor =
 	| 'uri_binder'
 	| `symbol_registrar/${string}`
 
-export interface SymbolLocation extends SymbolLocationMetadata {
+interface LocationFields extends SymbolUsageMetadata {
 	uri: string
 	/**
 	 * The range of this symbol usage. It should contain exactly the symbol identifier itself, with no
 	 * whitespaces whatsoever included.
 	 *
-	 * Does not exist for non-file URIs.
+	 * Does not exist for URIs other than file: and archive:.
 	 */
 	range?: Range
 	/**
 	 * The same range as `range`, but in `PositionRange` form.
 	 *
-	 * Does not exist for non-file URIs.
+	 * Does not exist for URIs other than file: and archive:.
 	 */
 	posRange?: PositionRange
 	/**
@@ -524,13 +650,13 @@ export interface SymbolLocation extends SymbolLocationMetadata {
 	 *
 	 * The `range` for the Symbol `Foo` is `[7, 10)`, while the `fullRange` for it is `[0, 13)`.
 	 *
-	 * Does not exist for non-file URIs.
+	 * Does not exist for URIs other than file: and archive:.
 	 */
 	fullRange?: Range
 	/**
 	 * The same range as `fullRange`, but in `PositionRange` form.
 	 *
-	 * Does not exist for non-file URIs.
+	 * Does not exist for URIs other than file: and archive:.
 	 */
 	fullPosRange?: PositionRange
 	/**
@@ -540,37 +666,78 @@ export interface SymbolLocation extends SymbolLocationMetadata {
 	 */
 	contributor?: string
 }
+export type SymbolLocation = DeepReadonly<LocationFields>
 export namespace SymbolLocation {
-	/* istanbul ignore next */
+	/**
+	 * Records ranges for `file:` and `archive:` documents only. With just a URI, each
+	 * recorded range is empty at the start of the document.
+	 */
 	export function create(
-		doc: TextDocument,
+		doc: TextDocument | string,
 		range: RangeLike,
 		fullRange?: RangeLike,
 		contributor?: string,
-		additional?: SymbolLocationMetadata,
+		additional?: SymbolUsageMetadata,
 	): SymbolLocation {
-		return {
-			...Location.create(doc, range),
-			...(fullRange
-				? { fullRange: Range.get(fullRange), fullPosRange: PositionRange.from(fullRange, doc) }
-				: {}),
-			...(contributor ? { contributor } : {}),
-			...(additional ? additional : {}),
+		const uri = typeof doc === 'string' ? doc : doc.uri
+		const hasRanges = uri.startsWith('file:') || uri.startsWith('archive:')
+		const location: LocationFields = hasRanges ? locate(doc, range) : { uri }
+		if (hasRanges && fullRange !== undefined) {
+			const full = locate(doc, fullRange)
+			location.fullRange = full.range
+			location.fullPosRange = full.posRange
 		}
+		if (contributor) {
+			location.contributor = contributor
+		}
+		if (additional?.accessType !== undefined) {
+			location.accessType = additional.accessType
+		}
+		if (additional?.skipRenaming !== undefined) {
+			location.skipRenaming = additional.skipRenaming
+		}
+		if (additional?.fromFile !== undefined) {
+			location.fromFile = additional.fromFile
+		}
+		return location
+	}
+
+	function locate(doc: TextDocument | string, range: RangeLike): Location {
+		return typeof doc === 'string'
+			? Location.get({ uri: doc })
+			: Location.create(doc, Range.get(range))
 	}
 }
 
-export interface SymbolMap {
-	[identifier: string]: Symbol
+declare const mapBrand: unique symbol
+declare const tableBrand: unique symbol
+
+/** @internal */
+export type MutableSymbolMap<S extends Symbol> = Record<string, S> & { readonly [mapBrand]: true }
+
+/** @internal */
+export function createSymbolMap<S extends Symbol = Symbol>(): MutableSymbolMap<S> {
+	return Object.create(null)
 }
 
-export interface SymbolTable extends Partial<Record<AllCategory, SymbolMap>> {
-	[category: string]: SymbolMap | undefined
-}
+/** @internal */
+export type MutableGlobalMap = MutableSymbolMap<MutableGlobalSymbol>
+/** @internal */
+export type MutableSymbolTable<S extends Symbol, M extends SymbolMap<S> = MutableSymbolMap<S>> =
+	& Partial<Record<AllCategory, M>>
+	& Record<string, M | undefined>
+	& { readonly [tableBrand]: true }
 
-export interface UnlinkedSymbol
-	extends
-		Omit<Symbol, 'category' | 'identifier' | 'members' | 'parentMap' | 'parentSymbol' | 'path'>
+export type SymbolMap<S extends Symbol = Symbol> = Readonly<MutableSymbolMap<S>>
+export type SymbolTable<S extends Symbol = Symbol> = Readonly<MutableSymbolTable<S, SymbolMap<S>>>
+
+export type GlobalSymbolTable = SymbolTable<GlobalSymbol>
+
+export interface UnlinkedSymbol extends
+	Omit<
+		GlobalSymbol,
+		'category' | 'identifier' | 'members' | 'parentMap' | 'parentSymbol' | 'path'
+	>
 {
 	category?: undefined
 	identifier?: undefined
@@ -589,116 +756,106 @@ export interface UnlinkedSymbolTable extends Partial<Record<AllCategory, Unlinke
 }
 
 export namespace SymbolTable {
-	/**
-	 * The passed-in parameter `table` won't be mutated.
-	 *
-	 * @returns An identical symbol table where each Symbol's `parentMap` and `parentSymbol` properties
-	 * are set properly.
-	 */
-	export function link(table: UnlinkedSymbolTable): SymbolTable {
-		const linkSymbol = (
-			symbol: Symbol,
-			parentMap: SymbolMap,
-			parentSymbol: Symbol | undefined,
-			category: string,
-			path: string[],
-		) => {
-			symbol.category = category
-			symbol.identifier = path[path.length - 1]
-			symbol.path = path
-			symbol.parentMap = parentMap
-			if (parentSymbol) {
-				symbol.parentSymbol = parentSymbol
-			}
-			if (symbol.members) {
-				linkSymbolMap(symbol.members, symbol, category, path)
-			}
-		}
-
-		const linkSymbolMap = (
-			map: SymbolMap,
-			parentSymbol: Symbol | undefined,
-			category: string,
-			path: string[],
-		) => {
-			for (const [identifier, childSymbol] of Object.entries(map)) {
-				linkSymbol(childSymbol, map, parentSymbol, category, [...path, identifier])
-			}
-		}
-
-		const ans = rfdc()(table) as SymbolTable
-
-		for (const [category, map] of Object.entries(ans)) {
-			linkSymbolMap(map!, undefined, category, [])
-		}
-
-		return ans
+	/** Create an empty global symbol table. */
+	export function create(): GlobalSymbolTable {
+		return Object.create(null)
 	}
 
 	/**
 	 * The passed-in parameter `table` won't be mutated.
 	 *
-	 * @returns An identical symbol table where each Symbol's `parentMap` and `parentSymbol` properties
-	 * are deleted.
+	 * @returns A copied table with parent links restored.
 	 */
-	export function unlink(table: SymbolTable): UnlinkedSymbolTable {
-		const unlinkSymbol = (symbol: UnlinkedSymbol) => {
-			delete symbol.category
-			delete symbol.identifier
-			delete symbol.parentMap
-			delete symbol.parentSymbol
-			delete symbol.path
-			if (symbol.members) {
-				unlinkSymbolMap(symbol.members)
+	export function link(table: UnlinkedSymbolTable): GlobalSymbolTable {
+		const clone = rfdc()
+		function copyMap(map: UnlinkedSymbolMap): UnlinkedSymbolMap {
+			const result: UnlinkedSymbolMap = Object.create(null)
+			for (const [key, { members, ...metadata }] of Object.entries(map)) {
+				const copy = clone(metadata)
+				result[key] = members ? { ...copy, members: copyMap(members) } : copy
+			}
+			return result
+		}
+		const result: UnlinkedSymbolTable = Object.create(null)
+		for (const [category, map] of Object.entries(table)) {
+			if (map) {
+				result[category] = copyMap(map)
 			}
 		}
+		return linkOwned(result)
+	}
 
-		const unlinkSymbolMap = (map: UnlinkedSymbolMap) => {
-			for (const childSymbol of Object.values(map)) {
-				unlinkSymbol(childSymbol)
+	function unlinkSymbol(symbol: Symbol): UnlinkedSymbol {
+		if (symbol.isLocal) {
+			throw new Error('Cannot persist an AST-local symbol in a global table.')
+		}
+		const {
+			category: _category,
+			identifier: _identifier,
+			parentMap: _parentMap,
+			parentSymbol: _parentSymbol,
+			path: _path,
+			members: _members,
+			...metadata
+		} = symbol
+		return {
+			...cloneMetadata({ ...metadata, usages: storeUsages(symbol.usages) }),
+			...(symbol.members ? { members: unlinkSymbolMap(symbol.members) } : {}),
+		}
+	}
+
+	/** Copy one subtree for a document view without following its parent links. */
+	export function copyForView(source: Symbol): SymbolMap<GlobalSymbol> {
+		const table: UnlinkedSymbolTable = Object.create(null)
+		const map: UnlinkedSymbolMap = Object.create(null)
+		map[source.identifier] = unlinkSymbol(source)
+		table[source.category] = map
+		return linkOwned(table)[source.category]!
+	}
+
+	function unlinkSymbolMap(map: SymbolMap): UnlinkedSymbolMap {
+		const result: UnlinkedSymbolMap = Object.create(null)
+		for (const [key, symbol] of Object.entries(map)) {
+			result[key] = unlinkSymbol(symbol)
+		}
+		return result
+	}
+
+	/**
+	 * The passed-in parameter `table` won't be mutated.
+	 *
+	 * @returns A copied table without parent links.
+	 */
+	export function unlink(table: GlobalSymbolTable): UnlinkedSymbolTable {
+		const result: UnlinkedSymbolTable = Object.create(null)
+		for (const [category, map] of Object.entries(table)) {
+			if (map) {
+				result[category] = unlinkSymbolMap(map)
 			}
 		}
-
-		const ans = rfdc({ circles: true })(table) as UnlinkedSymbolTable
-
-		for (const map of Object.values(ans)) {
-			unlinkSymbolMap(map!)
-		}
-
-		return ans
+		return result
 	}
 
 	/**
 	 * @returns A serialized string representation of this symbol table. It can be turned back into
 	 * a symbol table through the {@link deserialize} method.
 	 */
-	export function serialize(table: SymbolTable): string {
+	export function serialize(table: GlobalSymbolTable): string {
 		return JSON.stringify(unlink(table), bigintJsonLosslessReplacer)
 	}
 
 	/**
 	 * @returns The symbol table represented by the string returned by the {@link serialize} method.
 	 */
-	export function deserialize(json: string): SymbolTable {
+	export function deserialize(json: string): GlobalSymbolTable {
 		return link(JSON.parse(json, bigintJsonLosslessReviver))
 	}
 }
 
-// interface SymbolEvent {
-// 	symbol: Symbol,
-// }
-// interface SymbolLocationEvent extends SymbolEvent {
-// 	type: SymbolUsageType,
-// 	location: SymbolLocation,
-// }
-// export class CachedSymbolTable extends TypedEmitter<{
-// 	symbolCreated: (e: SymbolEvent) => unknown,
-// 	symbolAmended: (e: SymbolEvent) => unknown,
-// 	symbolRemoved: (e: SymbolEvent) => unknown,
-// 	symbolLocationCreated: (e: SymbolLocationEvent) => unknown,
-// 	symbolLocationRemoved: (e: SymbolLocationEvent) => unknown,
-// }> {
-// 	constructor(public readonly table: SymbolTable) {
-// 		super()
-// 	}
-// }
+export function importedId(
+	checksum: string,
+	identifier: string | undefined,
+	visibility: SymbolVisibility,
+): string {
+	return JSON.stringify([checksum, identifier, visibility])
+}

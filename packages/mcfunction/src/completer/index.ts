@@ -1,7 +1,8 @@
 import type { DeepReadonly } from '@spyglassmc/core'
 import * as core from '@spyglassmc/core'
+import { DocNode } from '@spyglassmc/imp-doc'
 import type { CommandChildNode, McfunctionNode } from '../node/index.js'
-import { CommandNode } from '../node/index.js'
+import { CommandNode, MacroNode } from '../node/index.js'
 import type { ArgumentTreeNode, RootTreeNode } from '../tree/index.js'
 import { categorizeTreeChildren, redirect, resolveParentTreeNode } from '../tree/index.js'
 
@@ -23,6 +24,10 @@ export function entry(
 		const childNode = core.AstNode.findChild(node, ctx.offset, true)
 		if (CommandNode.is(childNode)) {
 			return command(tree, getMockNodes)(childNode ?? CommandNode.mock(ctx.offset), ctx)
+		} else if (DocNode.is(childNode)) {
+			return core.completer.dispatch(childNode, ctx)
+		} else if (MacroNode.is(childNode)) {
+			return macroLine(ctx, node, childNode)
 		} else {
 			return []
 		}
@@ -67,9 +72,39 @@ export function command(
 			),
 			...argumentTreeNodes.flatMap(([_name, treeNode]) =>
 				core.Arrayable.toArray(getMockNodes(treeNode, prevNodes, ctx)).flatMap((n) =>
-					core.completer.dispatch(n, ctx)
+					core.completer.dispatch({ ...n, parent: node as unknown as core.AstNode }, ctx)
 				)
 			),
 		]
 	}
+}
+
+export function macroLine(
+	ctx: core.CompleterContext,
+	node: DeepReadonly<McfunctionNode>,
+	macroNode: DeepReadonly<MacroNode>,
+) {
+	if (!node.macroParameters?.length) {
+		return []
+	}
+	const text = ctx.doc.getText()
+	const offset = ctx.offset
+	const before = text.slice(macroNode.range.start + 1, offset)
+	const insideMacroParamRegex = /\$(?:\([a-zA-Z0-9_]*)?$/
+	const prefix = insideMacroParamRegex.exec(before)?.[0]
+	if (prefix) {
+		const start = offset - prefix.length
+		const macroName = /^\$\([a-zA-Z0-9_]*\)?/.exec(text.slice(start, macroNode.range.end))
+		const range = core.Range.create(start, start + (macroName?.[0].length ?? 1))
+		return node.macroParameters.map(({ name, documentation }) => {
+			const argument = `$(${name})`
+			return core.CompletionItem.create(name, range, {
+				filterText: argument,
+				insertText: core.CompletionItem.escape(argument),
+				kind: core.CompletionKind.Variable,
+				documentation,
+			})
+		})
+	}
+	return []
 }

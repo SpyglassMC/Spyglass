@@ -14,6 +14,7 @@ import { ColorPresentation, completer, traversePreOrder } from '../processor/ind
 import { Range } from '../source/index.js'
 import type { SymbolLocation, SymbolUsageType } from '../symbol/index.js'
 import { SymbolUsageTypes } from '../symbol/index.js'
+import { SymbolService } from '../symbol/Service.js'
 import {
 	CodeActionProviderContext,
 	ColorizerContext,
@@ -184,9 +185,13 @@ export class Service {
 	getHover(file: FileNode<AstNode>, doc: TextDocument, offset: number): Hover | undefined {
 		try {
 			this.debug(`Getting hover for ${doc.uri} # ${doc.version} @ ${offset}`)
+			const symbolService = new SymbolService(this.project.symbolStorage)
 			let node = AstNode.findDeepestChild({ node: file, needle: offset })
 			while (node) {
-				const symbol = this.project.symbols.resolveAlias(node.symbol)
+				const symbol = symbolService.resolve(
+					symbolService.resolveAlias(node.symbol, doc.uri),
+					doc.uri,
+				)
 				if (symbol) {
 					const hover =
 						`\`\`\`typescript\n(${symbol.category}${
@@ -257,34 +262,73 @@ export class Service {
 		searchedUsages: readonly SymbolUsageType[] = SymbolUsageTypes,
 		currentFileOnly = false,
 	): Promise<SymbolLocations | undefined> {
+		return this.getSymbolLocationsByPriority(
+			file,
+			doc,
+			offset,
+			[searchedUsages],
+			currentFileOnly,
+		)
+	}
+
+	async getDefinitionLocations(
+		file: FileNode<AstNode>,
+		doc: TextDocument,
+		offset: number,
+	): Promise<SymbolLocations | undefined> {
+		return this.getSymbolLocationsByPriority(file, doc, offset, [
+			['definition'],
+			['declaration'],
+			['implementation'],
+			['typeDefinition'],
+		])
+	}
+
+	private async getSymbolLocationsByPriority(
+		file: FileNode<AstNode>,
+		doc: TextDocument,
+		offset: number,
+		usageGroups: readonly (readonly SymbolUsageType[])[],
+		currentFileOnly = false,
+	): Promise<SymbolLocations | undefined> {
 		try {
-			this.debug(
-				`Getting symbol locations of usage '${
-					searchedUsages.join(',')
-				}' for ${doc.uri} # ${doc.version} @ ${offset} with currentFileOnly=${currentFileOnly}`,
-			)
+			const symbolService = new SymbolService(this.project.symbolStorage)
 			let node = AstNode.findDeepestChild({ node: file, needle: offset })
 			while (node) {
-				const symbol = this.project.symbols.resolveAlias(node.symbol)
-				if (symbol) {
-					const rawLocations: SymbolLocation[] = []
-					for (const usage of searchedUsages) {
-						let locs = symbol[usage] ?? []
-						if (currentFileOnly) {
-							locs = locs.filter((l) => l.uri === doc.uri)
+				const raw = symbolService.resolveAlias(node.symbol, doc.uri)
+				const symbol = symbolService.resolve(
+					raw,
+					doc.uri,
+				)
+				if (raw && symbol) {
+					for (const searchedUsages of usageGroups) {
+						this.debug(
+							`Getting symbol locations of usage '${
+								searchedUsages.join(',')
+							}' for ${doc.uri} # ${doc.version} @ ${offset} with currentFileOnly=${currentFileOnly}`,
+						)
+						const rawLocations = this.project.dependencyManager.getLocations(
+							symbol,
+							doc.uri,
+							searchedUsages,
+						)
+						const locations: SymbolLocation[] = []
+						for (const loc of rawLocations) {
+							if (currentFileOnly && loc.uri !== doc.uri) {
+								continue
+							}
+							const mappedUri = fileUtil.isFileUri(loc.uri)
+								? loc.uri
+								: await this.project.fs.mapToDisk(loc.uri)
+							if (mappedUri) {
+								locations.push({ ...loc, uri: mappedUri })
+							}
 						}
-						rawLocations.push(...locs)
-					}
-					const locations: SymbolLocation[] = []
-					for (const loc of rawLocations) {
-						const mappedUri = fileUtil.isFileUri(loc.uri)
-							? loc.uri
-							: await this.project.fs.mapToDisk(loc.uri)
-						if (mappedUri) {
-							locations.push({ ...loc, uri: mappedUri })
+						if (locations.length) {
+							return SymbolLocations.create(node.range, locations)
 						}
 					}
-					return SymbolLocations.create(node.range, locations.length ? locations : undefined)
+					return SymbolLocations.create(node.range, undefined)
 				}
 				node = node.parent
 			}

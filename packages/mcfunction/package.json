@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@spyglassmc/core": "*",
-    "@spyglassmc/locales": "*"
+    "@spyglassmc/imp-doc": "*",
+		"@spyglassmc/locales": "*"
   }
 }

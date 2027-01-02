@@ -1,66 +1,66 @@
 exports[`mcdoc uriBinder() > Bind [\"file:///a.mcdoc\",\"minecraft/foo.mcdoc\",\"minecraft/bar.mcdoc\",\"minecraft/qux.mcfunction\"] 1`] = `
 CATEGORY mcdoc
-+ SYMBOL ::minecraft::foo {mcdoc (module)} [Public]
-+ + definition:
-+ + + {"uri":"file:///root/minecraft/foo.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}}
++ SYMBOL ::minecraft::foo {mcdoc (module)}
++ + contributions: [{"identifier":"[1,\\"file:///root/minecraft/foo.mcdoc\\",null]","source":1,"access":[{"visibility":3}],"origin":{"uri":"file:///root/minecraft/foo.mcdoc"}}]
++ + usages: {"definition":[{"uri":"file:///root/minecraft/foo.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"contributionId":"[1,\\"file:///root/minecraft/foo.mcdoc\\",null]"}]}
 + ------------
-+ SYMBOL ::minecraft::bar {mcdoc (module)} [Public]
-+ + definition:
-+ + + {"uri":"file:///root/minecraft/bar.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}}
++ SYMBOL ::minecraft::bar {mcdoc (module)}
++ + contributions: [{"identifier":"[1,\\"file:///root/minecraft/bar.mcdoc\\",null]","source":1,"access":[{"visibility":3}],"origin":{"uri":"file:///root/minecraft/bar.mcdoc"}}]
++ + usages: {"definition":[{"uri":"file:///root/minecraft/bar.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"contributionId":"[1,\\"file:///root/minecraft/bar.mcdoc\\",null]"}]}
 `;
 
 exports[`mcdoc uriBinder() > Bind [\"mcdoc/foo.mcdoc\",\"mcdoc/minecraft/bar.mcdoc\"] 1`] = `
 CATEGORY mcdoc
-+ SYMBOL ::foo {mcdoc (module)} [Public]
-+ + definition:
-+ + + {"uri":"file:///root/mcdoc/foo.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}}
++ SYMBOL ::foo {mcdoc (module)}
++ + contributions: [{"identifier":"[1,\\"file:///root/mcdoc/foo.mcdoc\\",null]","source":1,"access":[{"visibility":3}],"origin":{"uri":"file:///root/mcdoc/foo.mcdoc"}}]
++ + usages: {"definition":[{"uri":"file:///root/mcdoc/foo.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"contributionId":"[1,\\"file:///root/mcdoc/foo.mcdoc\\",null]"}]}
 + ------------
-+ SYMBOL ::minecraft::bar {mcdoc (module)} [Public]
-+ + definition:
-+ + + {"uri":"file:///root/mcdoc/minecraft/bar.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}}
++ SYMBOL ::minecraft::bar {mcdoc (module)}
++ + contributions: [{"identifier":"[1,\\"file:///root/mcdoc/minecraft/bar.mcdoc\\",null]","source":1,"access":[{"visibility":3}],"origin":{"uri":"file:///root/mcdoc/minecraft/bar.mcdoc"}}]
++ + usages: {"definition":[{"uri":"file:///root/mcdoc/minecraft/bar.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"contributionId":"[1,\\"file:///root/mcdoc/minecraft/bar.mcdoc\\",null]"}]}
 `;
 
 exports[`mcdoc uriBinder() > Bind [\"mcdoc/mod.mcdoc\",\"mcdoc/foo.mcdoc\",\"mcdoc/minecraft/bar.mcdoc\"] 1`] = `
 CATEGORY mcdoc
-+ SYMBOL :: {mcdoc (module)} [Public]
-+ + definition:
-+ + + {"uri":"file:///root/mcdoc/mod.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}}
++ SYMBOL :: {mcdoc (module)}
++ + contributions: [{"identifier":"[1,\\"file:///root/mcdoc/mod.mcdoc\\",null]","source":1,"access":[{"visibility":3}],"origin":{"uri":"file:///root/mcdoc/mod.mcdoc"}}]
++ + usages: {"definition":[{"uri":"file:///root/mcdoc/mod.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"contributionId":"[1,\\"file:///root/mcdoc/mod.mcdoc\\",null]"}]}
 + ------------
-+ SYMBOL ::foo {mcdoc (module)} [Public]
-+ + definition:
-+ + + {"uri":"file:///root/mcdoc/foo.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}}
++ SYMBOL ::foo {mcdoc (module)}
++ + contributions: [{"identifier":"[1,\\"file:///root/mcdoc/foo.mcdoc\\",null]","source":1,"access":[{"visibility":3}],"origin":{"uri":"file:///root/mcdoc/foo.mcdoc"}}]
++ + usages: {"definition":[{"uri":"file:///root/mcdoc/foo.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"contributionId":"[1,\\"file:///root/mcdoc/foo.mcdoc\\",null]"}]}
 + ------------
-+ SYMBOL ::minecraft::bar {mcdoc (module)} [Public]
-+ + definition:
-+ + + {"uri":"file:///root/mcdoc/minecraft/bar.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}}
++ SYMBOL ::minecraft::bar {mcdoc (module)}
++ + contributions: [{"identifier":"[1,\\"file:///root/mcdoc/minecraft/bar.mcdoc\\",null]","source":1,"access":[{"visibility":3}],"origin":{"uri":"file:///root/mcdoc/minecraft/bar.mcdoc"}}]
++ + usages: {"definition":[{"uri":"file:///root/mcdoc/minecraft/bar.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"contributionId":"[1,\\"file:///root/mcdoc/minecraft/bar.mcdoc\\",null]"}]}
 `;
 
 exports[`mcdoc uriBinder() > Bind [\"mod.mcdoc\",\"minecraft/mod.mcdoc\",\"minecraft/foo/mod.mcdoc\"] 1`] = `
 CATEGORY mcdoc
-+ SYMBOL :: {mcdoc (module)} [Public]
-+ + definition:
-+ + + {"uri":"file:///root/mod.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}}
++ SYMBOL :: {mcdoc (module)}
++ + contributions: [{"identifier":"[1,\\"file:///root/mod.mcdoc\\",null]","source":1,"access":[{"visibility":3}],"origin":{"uri":"file:///root/mod.mcdoc"}}]
++ + usages: {"definition":[{"uri":"file:///root/mod.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"contributionId":"[1,\\"file:///root/mod.mcdoc\\",null]"}]}
 + ------------
-+ SYMBOL ::minecraft {mcdoc (module)} [Public]
-+ + definition:
-+ + + {"uri":"file:///root/minecraft/mod.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}}
++ SYMBOL ::minecraft {mcdoc (module)}
++ + contributions: [{"identifier":"[1,\\"file:///root/minecraft/mod.mcdoc\\",null]","source":1,"access":[{"visibility":3}],"origin":{"uri":"file:///root/minecraft/mod.mcdoc"}}]
++ + usages: {"definition":[{"uri":"file:///root/minecraft/mod.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"contributionId":"[1,\\"file:///root/minecraft/mod.mcdoc\\",null]"}]}
 + ------------
-+ SYMBOL ::minecraft::foo {mcdoc (module)} [Public]
-+ + definition:
-+ + + {"uri":"file:///root/minecraft/foo/mod.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}}
++ SYMBOL ::minecraft::foo {mcdoc (module)}
++ + contributions: [{"identifier":"[1,\\"file:///root/minecraft/foo/mod.mcdoc\\",null]","source":1,"access":[{"visibility":3}],"origin":{"uri":"file:///root/minecraft/foo/mod.mcdoc"}}]
++ + usages: {"definition":[{"uri":"file:///root/minecraft/foo/mod.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"contributionId":"[1,\\"file:///root/minecraft/foo/mod.mcdoc\\",null]"}]}
 `;
 
 exports[`mcdoc uriBinder() > Bind [\"qux.mcdoc\",\"mcdoc/foo.mcdoc\",\"mcdoc/minecraft/bar.mcdoc\"] 1`] = `
 CATEGORY mcdoc
-+ SYMBOL ::qux {mcdoc (module)} [Public]
-+ + definition:
-+ + + {"uri":"file:///root/qux.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}}
++ SYMBOL ::qux {mcdoc (module)}
++ + contributions: [{"identifier":"[1,\\"file:///root/qux.mcdoc\\",null]","source":1,"access":[{"visibility":3}],"origin":{"uri":"file:///root/qux.mcdoc"}}]
++ + usages: {"definition":[{"uri":"file:///root/qux.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"contributionId":"[1,\\"file:///root/qux.mcdoc\\",null]"}]}
 + ------------
-+ SYMBOL ::foo {mcdoc (module)} [Public]
-+ + definition:
-+ + + {"uri":"file:///root/mcdoc/foo.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}}
++ SYMBOL ::foo {mcdoc (module)}
++ + contributions: [{"identifier":"[1,\\"file:///root/mcdoc/foo.mcdoc\\",null]","source":1,"access":[{"visibility":3}],"origin":{"uri":"file:///root/mcdoc/foo.mcdoc"}}]
++ + usages: {"definition":[{"uri":"file:///root/mcdoc/foo.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"contributionId":"[1,\\"file:///root/mcdoc/foo.mcdoc\\",null]"}]}
 + ------------
-+ SYMBOL ::minecraft::bar {mcdoc (module)} [Public]
-+ + definition:
-+ + + {"uri":"file:///root/mcdoc/minecraft/bar.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}}
++ SYMBOL ::minecraft::bar {mcdoc (module)}
++ + contributions: [{"identifier":"[1,\\"file:///root/mcdoc/minecraft/bar.mcdoc\\",null]","source":1,"access":[{"visibility":3}],"origin":{"uri":"file:///root/mcdoc/minecraft/bar.mcdoc"}}]
++ + usages: {"definition":[{"uri":"file:///root/mcdoc/minecraft/bar.mcdoc","range":{"start":0,"end":0},"posRange":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"contributionId":"[1,\\"file:///root/mcdoc/minecraft/bar.mcdoc\\",null]"}]}
 `;

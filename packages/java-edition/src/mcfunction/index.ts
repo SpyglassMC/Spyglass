@@ -7,6 +7,7 @@ import * as binder from './binder/index.js'
 import * as checker from './checker/index.js'
 import * as colorizer from './colorizer/index.js'
 import * as completer from './completer/index.js'
+import { registerDocInput } from './doc/input.js'
 import { inlayHintProvider } from './inlayHintProvider.js'
 import { registerMcdocAttributes } from './mcdocAttributes.js'
 import * as parser from './parser/index.js'
@@ -49,7 +50,7 @@ export const initialize = (
 		extensions: ['.mcfunction'],
 		parser: mcf.entry(tree, parser.argument, mcfunctionOptions),
 		completer: mcf.completer.entry(tree, completer.getMockNodes),
-		triggerCharacters: [' ', '[', '=', '!', ',', '{', ':', '/', '.', '"', "'"],
+		triggerCharacters: [' ', '[', '=', '!', ',', '{', ':', '/', '.', '"', "'", '>', '@', '$'],
 	})
 
 	meta.registerParser('mcfunction:block_predicate', parser.blockPredicate)
@@ -64,6 +65,7 @@ export const initialize = (
 	checker.register(meta)
 	colorizer.register(meta)
 	completer.register(meta)
+	registerDocInput(meta)
 
 	meta.registerInlayHintProvider(inlayHintProvider)
 	meta.registerSignatureHelpProvider(signatureHelpProvider(tree))

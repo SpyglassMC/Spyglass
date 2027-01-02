@@ -59,7 +59,7 @@ exports[`mcfunction parser macro() > Parse '$say $(foo bar' 1`] = `
     "type": "mcfunction:macro",
     "range": {
       "start": 0,
-      "end": 15
+      "end": 14
     },
     "children": [
       {
@@ -81,7 +81,7 @@ exports[`mcfunction parser macro() > Parse '$say $(foo bar' 1`] = `
         "type": "mcfunction:macro/argument",
         "range": {
           "start": 5,
-          "end": 15
+          "end": 14
         },
         "value": "foo bar"
       }

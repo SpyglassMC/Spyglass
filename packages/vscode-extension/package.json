@@ -79,6 +79,13 @@
     "mcfunction"
   ],
   "contributes": {
+    "keybindings": [
+      {
+        "key": "enter",
+        "command": "spyglassmc.docBlockEnter",
+        "when": "editorTextFocus && editorLangId == mcfunction && !editorReadonly && !suggestWidgetVisible && !inSnippetMode && !editorHasMultipleSelections && !editorHasSelection"
+      }
+    ],
     "jsonValidation": [
       {
         "fileMatch": [
@@ -357,6 +364,15 @@
       },
       "editor.semanticTokenColorCustomizations": {
         "rules": {
+          "*.deprecated:mcfunction": {
+            "strikethrough": true
+          },
+          "*.documentation:mcfunction": {
+            "bold": false
+          },
+          "*.documentation.declaration:mcfunction": {
+            "bold": true
+          },
           "vector": {
             "underline": true
           }
@@ -364,6 +380,11 @@
       }
     },
     "semanticTokenTypes": [
+      {
+        "id": "docDirective",
+        "superType": "literal",
+        "description": "A documentation directive."
+      },
       {
         "id": "error",
         "description": "An error."
@@ -397,6 +418,9 @@
     "semanticTokenScopes": [
       {
         "scopes": {
+          "docDirective": [
+            "keyword.other"
+          ],
           "error": [
             "invalid.illegal"
           ],

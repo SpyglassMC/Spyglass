@@ -28,7 +28,8 @@ export const uriBinder: UriBinder = (uris: readonly string[], ctx: UriBinderCont
 		// file:///root/dir/mcdoc/foo.mcdoc -> ::foo
 		ctx.symbols.query(uri, 'mcdoc', segToIdentifier(path)).ifDefined(() => {})
 			.elseEnter({
-				data: { subcategory: 'module' },
+				subcategory: 'module',
+				contribution: {},
 				usage: { type: 'definition' },
 			})
 	}

@@ -257,17 +257,21 @@ export function getStates(
 	ids: readonly string[],
 	ctx: ProcessorContext,
 ): Record<string, string[]> {
-	const ans: Record<string, Set<string>> = {}
+	const ans: Record<string, Set<string>> = Object.create(null)
 	ids = ids.map(ResourceLocation.lengthen)
 	for (const id of ids) {
-		ctx.symbols.query(ctx.doc, category, id).forEachMember((state, stateQuery) => {
-			const values = Object.keys(stateQuery.visibleMembers)
-			const set = (ans[state] ??= new Set())
-			const defaultValue = stateQuery.symbol?.relations?.['default']
-			if (defaultValue) {
-				set.add(defaultValue.path[defaultValue.path.length - 1])
+		ctx.symbols.query(ctx.doc, category, id).forEachVisibleMember((state, query) => {
+			const view = query.symbolView
+			if (!view) {
+				return
 			}
-			for (const value of values) {
+			const members = query.visibleMembers
+			const set = (ans[state] ??= new Set())
+			const defaultValue = view.relations?.['default']?.path.at(-1)
+			if (defaultValue !== undefined && Object.hasOwn(members, defaultValue)) {
+				set.add(defaultValue)
+			}
+			for (const value in members) {
 				set.add(value)
 			}
 		})
@@ -351,7 +355,7 @@ export async function getSha1(data: string | Uint8Array<ArrayBuffer>): Promise<s
 	if (typeof data === 'string') {
 		data = new TextEncoder().encode(data)
 	}
-	const hash = await crypto.subtle.digest('SHA-1', data.buffer)
+	const hash = await crypto.subtle.digest('SHA-1', data)
 	return bytesToHex(new Uint8Array(hash))
 }
 

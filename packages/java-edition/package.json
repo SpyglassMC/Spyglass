@@ -34,7 +34,9 @@
     "@spyglassmc/nbt": "*",
     "@zip.js/zip.js": "^2.8.34"
   },
-  "devDependencies": {},
+  "devDependencies": {
+    "@spyglassmc/imp-doc": "*"
+  },
   "publishConfig": {
     "access": "public"
   },

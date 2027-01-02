@@ -3,153 +3,195 @@ exports[`mcdoc __fixture__ > dispatcher/undeclared 1`] = `
   "global": {
     "mcdoc": {
       "::test": {
-        "subcategory": "module",
-        "definition": [
+        "contributions": [
           {
-            "uri": "file:///test.mcdoc",
-            "range": {
-              "start": 0,
-              "end": 0
-            },
-            "posRange": {
-              "start": {
-                "line": 0,
-                "character": 0
-              },
-              "end": {
-                "line": 0,
-                "character": 0
-              }
-            },
-            "contributor": "uri_binder"
-          }
-        ],
-        "data": {
-          "nextAnonymousIndex": 0
-        }
-      },
-      "::test::Test": {
-        "data": {
-          "typeDef": {
-            "kind": "dispatcher",
-            "parallelIndices": [
+            "identifier": "[1,\\"file:///test.mcdoc\\",\\"uri_binder\\"]",
+            "source": 1,
+            "access": [
               {
-                "kind": "static",
-                "value": "%fallback"
+                "visibility": 3
               }
             ],
-            "registry": "spyglassmc:unknown"
+            "origin": {
+              "uri": "file:///test.mcdoc",
+              "contributor": "uri_binder"
+            },
+            "data": {
+              "nextAnonymousIndex": 0
+            }
           }
+        ],
+        "usages": {
+          "definition": [
+            {
+              "uri": "file:///test.mcdoc",
+              "range": {
+                "start": 0,
+                "end": 0
+              },
+              "posRange": {
+                "start": {
+                  "line": 0,
+                  "character": 0
+                },
+                "end": {
+                  "line": 0,
+                  "character": 0
+                }
+              },
+              "contributor": "uri_binder",
+              "contributionId": "[1,\\"file:///test.mcdoc\\",\\"uri_binder\\"]"
+            }
+          ]
         },
-        "subcategory": "type_alias",
-        "definition": [
+        "subcategory": "module"
+      },
+      "::test::Test": {
+        "contributions": [
           {
-            "uri": "file:///test.mcdoc",
-            "range": {
-              "start": 5,
-              "end": 9
-            },
-            "posRange": {
-              "start": {
-                "line": 0,
-                "character": 5
-              },
-              "end": {
-                "line": 0,
-                "character": 9
+            "identifier": "[1,\\"file:///test.mcdoc\\",\\"binder\\"]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
               }
+            ],
+            "origin": {
+              "uri": "file:///test.mcdoc",
+              "contributor": "binder"
             },
-            "fullRange": {
-              "start": 0,
-              "end": 41
-            },
-            "fullPosRange": {
-              "start": {
-                "line": 0,
-                "character": 0
-              },
-              "end": {
-                "line": 0,
-                "character": 41
+            "data": {
+              "typeDef": {
+                "kind": "dispatcher",
+                "parallelIndices": [
+                  {
+                    "kind": "static",
+                    "value": "%fallback"
+                  }
+                ],
+                "registry": "spyglassmc:unknown"
               }
-            },
-            "contributor": "binder"
+            }
           }
-        ]
+        ],
+        "usages": {
+          "definition": [
+            {
+              "uri": "file:///test.mcdoc",
+              "range": {
+                "start": 5,
+                "end": 9
+              },
+              "posRange": {
+                "start": {
+                  "line": 0,
+                  "character": 5
+                },
+                "end": {
+                  "line": 0,
+                  "character": 9
+                }
+              },
+              "fullRange": {
+                "start": 0,
+                "end": 41
+              },
+              "fullPosRange": {
+                "start": {
+                  "line": 0,
+                  "character": 0
+                },
+                "end": {
+                  "line": 0,
+                  "character": 41
+                }
+              },
+              "contributor": "binder",
+              "contributionId": "[1,\\"file:///test.mcdoc\\",\\"binder\\"]"
+            }
+          ]
+        },
+        "subcategory": "type_alias"
       }
     },
     "mcdoc/dispatcher": {
       "spyglassmc:unknown": {
-        "reference": [
-          {
-            "uri": "file:///test.mcdoc",
-            "range": {
-              "start": 12,
-              "end": 30
-            },
-            "posRange": {
-              "start": {
-                "line": 0,
-                "character": 12
+        "contributions": [],
+        "usages": {
+          "reference": [
+            {
+              "uri": "file:///test.mcdoc",
+              "range": {
+                "start": 12,
+                "end": 30
               },
-              "end": {
-                "line": 0,
-                "character": 30
-              }
-            },
-            "fullRange": {
-              "start": 12,
-              "end": 41
-            },
-            "fullPosRange": {
-              "start": {
-                "line": 0,
-                "character": 12
+              "posRange": {
+                "start": {
+                  "line": 0,
+                  "character": 12
+                },
+                "end": {
+                  "line": 0,
+                  "character": 30
+                }
               },
-              "end": {
-                "line": 0,
-                "character": 41
-              }
-            },
-            "contributor": "binder"
-          }
-        ],
+              "fullRange": {
+                "start": 12,
+                "end": 41
+              },
+              "fullPosRange": {
+                "start": {
+                  "line": 0,
+                  "character": 12
+                },
+                "end": {
+                  "line": 0,
+                  "character": 41
+                }
+              },
+              "contributor": "binder"
+            }
+          ]
+        },
         "members": {
           "%fallback": {
-            "reference": [
-              {
-                "uri": "file:///test.mcdoc",
-                "range": {
-                  "start": 31,
-                  "end": 40
-                },
-                "posRange": {
-                  "start": {
-                    "line": 0,
-                    "character": 31
+            "contributions": [],
+            "usages": {
+              "reference": [
+                {
+                  "uri": "file:///test.mcdoc",
+                  "range": {
+                    "start": 31,
+                    "end": 40
                   },
-                  "end": {
-                    "line": 0,
-                    "character": 40
-                  }
-                },
-                "fullRange": {
-                  "start": 12,
-                  "end": 41
-                },
-                "fullPosRange": {
-                  "start": {
-                    "line": 0,
-                    "character": 12
+                  "posRange": {
+                    "start": {
+                      "line": 0,
+                      "character": 31
+                    },
+                    "end": {
+                      "line": 0,
+                      "character": 40
+                    }
                   },
-                  "end": {
-                    "line": 0,
-                    "character": 41
-                  }
-                },
-                "contributor": "binder"
-              }
-            ]
+                  "fullRange": {
+                    "start": 12,
+                    "end": 41
+                  },
+                  "fullPosRange": {
+                    "start": {
+                      "line": 0,
+                      "character": 12
+                    },
+                    "end": {
+                      "line": 0,
+                      "character": 41
+                    }
+                  },
+                  "contributor": "binder"
+                }
+              ]
+            }
           }
         }
       }

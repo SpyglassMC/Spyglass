@@ -1,16 +1,18 @@
 import rfdc from 'rfdc'
-import type { DeepPartial } from '../common/index.js'
+import type { DeepPartial, Logger } from '../common/index.js'
 import {
 	Arrayable,
 	bufferToString,
 	EventDispatcher,
 	merge,
 	normalizeUri,
+	ResourceLocation,
 	TypePredicates,
 	Uri,
 } from '../common/index.js'
 import { ErrorSeverity } from '../source/index.js'
-import { DataFileCategories, RegistryCategories } from '../symbol/index.js'
+import type { Symbol } from '../symbol/index.js'
+import { DataFileCategories, McdocCategories, RegistryCategories } from '../symbol/index.js'
 import type { PlainPath } from './fileUtil.js'
 import { fileUtil } from './fileUtil.js'
 import type { Project } from './Project.js'
@@ -256,7 +258,7 @@ export namespace SymbolLinterConfig {
 	}
 	export namespace Complex {
 		export function is(v: unknown): v is Complex {
-			if (!v || typeof v !== 'object') {
+			if (!v || typeof v !== 'object' || !('if' in v || 'then' in v || 'override' in v)) {
 				return false
 			}
 			const value = v as Complex
@@ -291,17 +293,17 @@ export namespace SymbolLinterConfig {
 		}
 	}
 
-	export interface DeclareAction {
-		declare: 'block' | 'file' | 'public'
+	export interface SuggestAction {
+		suggest: 'none' | 'file' | 'project'
 	}
 	export interface ReportAction {
 		report: LinterSeverity | 'inherit'
 	}
-	export type Action = DeclareAction | ReportAction
+	export type Action = SuggestAction | ReportAction
 	export namespace Action {
-		export function isDeclare(value: Action | undefined): value is DeclareAction {
-			return (value !== undefined
-				&& ['block', 'file', 'public'].includes((value as DeclareAction).declare))
+		export function isSuggest(value: Action | undefined): value is SuggestAction {
+			return value !== undefined
+				&& ['none', 'file', 'project'].includes((value as SuggestAction).suggest)
 		}
 		export function isReport(value: Action | undefined): value is ReportAction {
 			return (value !== undefined
@@ -314,8 +316,98 @@ export namespace SymbolLinterConfig {
 				return false
 			}
 			const value = v as Action
-			return isDeclare(value) || isReport(value)
+			return isSuggest(value) || isReport(value)
 		}
+	}
+
+	type Matcher = (identifier: string, logger: Logger) => Action | undefined
+	type Predicate = (identifier: string) => boolean
+	const matchers = new WeakMap<SymbolLinterConfig, Map<string, Matcher>>()
+
+	export function getAction(
+		config: SymbolLinterConfig,
+		symbol: Pick<Symbol, 'category' | 'identifier'>,
+		logger: Logger,
+	): Action | undefined {
+		let byCategory = matchers.get(config)
+		if (!byCategory) {
+			matchers.set(config, byCategory = new Map())
+		}
+		let match = byCategory.get(symbol.category)
+		if (!match) {
+			match = Action.is(config) ? () => config : compileRules(config, symbol.category)
+			byCategory.set(symbol.category, match)
+		}
+		return match(symbol.identifier, logger)
+	}
+
+	function compileRules(config: Arrayable<Complex>, category: string): Matcher {
+		const rules: { tests: Predicate[]; match: Matcher }[] = []
+		let fallback: Matcher = () => undefined
+		for (const rule of Arrayable.toArray(config)) {
+			const conditions = rule.if
+				? Arrayable.toArray(rule.if).filter(c =>
+					!c.category || Arrayable.toArray(c.category).includes(category)
+				)
+				: undefined
+			if (conditions?.length === 0) {
+				continue
+			}
+			const override = rule.override && compileRules(rule.override, category)
+			const match: Matcher = (id, logger) => override?.(id, logger) ?? rule.then
+			const first = conditions?.[0]
+			if (!first || !dependsOnIdentifier(first)) {
+				fallback = match
+				break
+			}
+			rules.push({ tests: conditions.map(compileCondition), match })
+		}
+		if (!rules.length) {
+			return fallback
+		}
+		return (id, logger) => {
+			for (const rule of rules) {
+				let matched = false
+				try {
+					matched = rule.tests.some(test => test(id))
+				} catch (e) {
+					logger.error('[SymbolLinterConfig.getAction] Invalid regular expression', e)
+				}
+				if (matched) {
+					return rule.match(id, logger)
+				}
+			}
+			return fallback(id, logger)
+		}
+	}
+
+	function dependsOnIdentifier(c: Condition): boolean {
+		return !!(c.namespace || c.excludeNamespace || c.pattern || c.excludePattern)
+	}
+
+	function compileCondition(condition: Condition): Predicate {
+		const namespaces = condition.namespace && Arrayable.toArray(condition.namespace)
+		const excluded = condition.excludeNamespace && Arrayable.toArray(condition.excludeNamespace)
+		const patterns = condition.pattern && Arrayable.toArray(condition.pattern).map(compilePattern)
+		const exceptions = condition.excludePattern
+			&& Arrayable.toArray(condition.excludePattern).map(compilePattern)
+		return identifier => {
+			if (namespaces || excluded) {
+				const id = ResourceLocation.lengthen(identifier)
+				const namespace = id.slice(0, id.indexOf(ResourceLocation.NamespacePathSep))
+				if ((namespaces && !namespaces.includes(namespace)) || excluded?.includes(namespace)) {
+					return false
+				}
+			}
+			return (!patterns || patterns.some(test => test(identifier)))
+				&& (!exceptions || !exceptions.some(test => test(identifier)))
+		}
+	}
+
+	function compilePattern(pattern: string): Predicate {
+		// Only evaluate a pattern when its preceding conditions match.
+		let regex: RegExp | undefined
+		return identifier => (regex ??= new RegExp(pattern)).test(identifier)
 	}
 }
 
@@ -418,6 +510,10 @@ export const VanillaConfig: Config = {
 
 		undeclaredSymbol: [
 			{
+				if: { category: McdocCategories },
+				then: { suggest: 'none' },
+			},
+			{
 				if: [
 					{ category: RegistryCategories, namespace: 'minecraft' },
 					{ category: [...DataFileCategories, 'bossbar', 'objective', 'stopwatch', 'team'] },
@@ -426,10 +522,10 @@ export const VanillaConfig: Config = {
 			},
 			{
 				if: { category: ['attribute_modifier', 'attribute_modifier_uuid', 'tag'] },
-				then: { declare: 'public' },
+				then: { suggest: 'project' },
 			},
 			{
-				then: { declare: 'block' },
+				then: { suggest: 'file' },
 			},
 		],
 	},
@@ -557,7 +653,7 @@ export class ConfigService extends EventDispatcher<{ changed: ConfigEvent; error
 		super()
 
 		const handler = async ({ uri }: { uri: string }) => {
-			if (ConfigService.isConfigFile(uri)) {
+			if (this.isProjectConfigFile(uri)) {
 				this.emit('changed', { config: await this.load() })
 			}
 		}
@@ -601,6 +697,11 @@ export class ConfigService extends EventDispatcher<{ changed: ConfigEvent; error
 
 	public static isConfigFile(this: void, uri: string): boolean {
 		return ConfigService.ConfigFileNames.some((n) => uri.endsWith(`/${n}`))
+	}
+
+	public isProjectConfigFile(uri: string): boolean {
+		return ConfigService.isConfigFile(uri)
+			&& this.project.projectRoots.includes(`${fileUtil.dirname(uri)}/`)
 	}
 
 	public static merge(base: Config, ...overrides: any[]): Config {

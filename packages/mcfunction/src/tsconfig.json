@@ -8,6 +8,9 @@
 			"path": "../../core/src"
 		},
 		{
+			"path": "../../imp-doc/src"
+		},
+		{
 			"path": "../../locales/src"
 		}
 	]

@@ -31,6 +31,13 @@
 			"version": "0.3.79"
 		}
 	},
+	"imp-doc": {
+		"dependencies": [
+			"core",
+			"locales",
+			"mcdoc"
+		]
+	},
 	"java-edition": {
 		"dependencies": [
 			"core",
@@ -39,6 +46,9 @@
 			"mcfunction",
 			"mcdoc",
 			"nbt"
+		],
+		"devDependencies": [
+			"imp-doc"
 		],
 		"released": {
 			"commit": "0df1d7f41d663cf2a1f643abaa91c01198af9e10",
@@ -97,6 +107,7 @@
 	"mcfunction": {
 		"dependencies": [
 			"core",
+			"imp-doc",
 			"locales"
 		],
 		"released": {

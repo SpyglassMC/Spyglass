@@ -114,7 +114,7 @@ export function getPatch(release: ReleaseVersion): PartialRootTreeNode {
 								argument: {
 									options: {
 										category: 'bossbar',
-										usageType: 'definition',
+										usageType: 'implementation',
 									},
 								},
 							},
@@ -251,7 +251,7 @@ export function getPatch(release: ReleaseVersion): PartialRootTreeNode {
 									arguments: {
 										argument: {
 											options: {
-												dispatcher: 'minecraft:macro_function',
+												dispatcher: 'minecraft:function_parameters',
 												dispatchedBy: 'name',
 											} satisfies Partial<NbtParserOptions>,
 										},
@@ -733,7 +733,7 @@ export function getPatch(release: ReleaseVersion): PartialRootTreeNode {
 									objective: {
 										argument: {
 											type: 'minecraft:objective',
-											usageType: 'definition',
+											usageType: 'implementation',
 										},
 									},
 								},
@@ -791,7 +791,7 @@ export function getPatch(release: ReleaseVersion): PartialRootTreeNode {
 										argument: {
 											options: {
 												category: 'stopwatch',
-												usageType: 'definition',
+												usageType: 'implementation',
 											},
 										},
 									},
@@ -863,6 +863,7 @@ export function getPatch(release: ReleaseVersion): PartialRootTreeNode {
 									name: {
 										argument: {
 											type: 'spyglassmc:tag',
+											usageType: 'implementation',
 										},
 									},
 								},
@@ -887,7 +888,7 @@ export function getPatch(release: ReleaseVersion): PartialRootTreeNode {
 							team: {
 								argument: {
 									type: 'minecraft:team',
-									usageType: 'definition',
+									usageType: 'implementation',
 								},
 							},
 						},
@@ -1185,7 +1186,7 @@ function getDataPatch(
 							options: {
 								category: 'storage',
 								accessType: vaultAccessType,
-								usageType: 'definition',
+								usageType: 'implementation',
 							} satisfies ResourceLocationOptions,
 						},
 						children: {
@@ -1301,7 +1302,7 @@ const getExecuteStoreTarget = (release: ReleaseVersion): PartialTreeNode =>
 				children: {
 					targets: {
 						argument: {
-							usageType: 'definition',
+							usageType: 'implementation',
 						},
 						children: {
 							objective: {
@@ -1347,7 +1348,7 @@ const ObjectiveWriteTargets: PartialTreeNode = Object.freeze({
 	children: {
 		targets: {
 			argument: {
-				usageType: 'definition',
+				usageType: 'implementation',
 			},
 			children: {
 				objective: {

@@ -1,13 +1,12 @@
-Either a simple `Action` object:
+Use a single `Action` object with one of these properties.
 
-* (object) An action to take when encounterred undeclared symbols
-** Either `declare`: declares the symbol at the specified scope. Allowed values: `"block"`, `"file"`, or `"public"`.
-** Or `report`: reports a diagnostic with the specified severity. Allowed values: `"inherit"`, `"hint"`, `"information"`, `"warning"`, or `"error"`.
+* `suggest`: controls completion of undeclared names. Use `"file"`, `"project"`, or `"none"`.
+* `report`: issues a diagnostic. Use `"inherit"`, `"hint"`, `"information"`, `"warning"`, or `"error"`.
 
-Or a more `Complex` structure with conditions:
+For conditional rules, use a `Complex` object or an array of them. Spyglass uses the first match.
 
 * (object)
-** `if`: (object)
+** `if` (object or array of objects)
 *** `category`: (string | string[])
 *** `pattern`: (string | string[])
 *** `excludePattern`: (string | string[])

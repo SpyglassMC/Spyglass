@@ -1,8 +1,9 @@
 import * as core from '@spyglassmc/core'
 import * as json from '@spyglassmc/json'
-import { localize } from '@spyglassmc/locales'
+import { localeQuote, localize } from '@spyglassmc/locales'
 import * as mcdoc from '@spyglassmc/mcdoc'
 import type * as mcf from '@spyglassmc/mcfunction'
+import { getCurrentFunctionID, LiteralCommandChildNode, MacroNode } from '@spyglassmc/mcfunction'
 import * as nbt from '@spyglassmc/nbt'
 import { dissectUri, reportDissectError } from '../../binder/index.js'
 import { getTagValues } from '../../common/index.js'
@@ -27,7 +28,74 @@ const entry: core.Checker<mcf.McfunctionNode> = (node, ctx) => {
 	if (parts?.ok === false) {
 		reportDissectError(parts.path, parts.expected, ctx)
 	}
-	core.checker.dispatchSync(node, ctx)
+	checkMacroLines(node, ctx)
+	for (const child of node.children) {
+		core.checker.fallbackSync(child, ctx)
+	}
+}
+
+function getDeclaredMacroType(
+	id: string,
+	ctx: core.CheckerContext,
+): mcdoc.McdocType | undefined {
+	const registry = 'minecraft:function_parameters'
+	const entries = ctx.symbols.query(ctx.doc, 'mcdoc/dispatcher', registry).symbol?.members
+	const getType = (key: string) => {
+		const data = core.SymbolUtil.getCanonicalData(entries?.[key])
+		return mcdoc.binder.TypeDefSymbolData.is(data) ? data.typeDef : undefined
+	}
+	const type = getType(core.ResourceLocation.shorten(id)) ?? getType('%unknown')
+	if (!type) {
+		return undefined
+	}
+	return mcdoc.runtime.attribute.shouldKeepAccordingToAttributeFilters(type.attributes, ctx)
+		? type
+		: { kind: 'union', members: [] }
+}
+
+function checkMacroLines(node: mcf.McfunctionNode, ctx: core.CheckerContext) {
+	node.macroParameters = undefined
+	const macroLines = node.children.filter(MacroNode.is)
+	if (!macroLines.length) {
+		return
+	}
+	const id = getCurrentFunctionID(ctx)
+	const type = id && getDeclaredMacroType(id, ctx)
+	if (!type) {
+		return
+	}
+	const keys = mcdoc.runtime.getRootKeys(type, node, macroTypeContext(ctx))
+	if (!keys) {
+		return
+	}
+	const { docByName, dynamicKeys } = keys
+	node.macroParameters = [...docByName]
+		.filter(([name]) => /^[a-zA-Z0-9_]+$/.test(name))
+		.map(([name, documentation]) => ({ name, documentation }))
+	const text = ctx.doc.getText()
+	for (const line of macroLines) {
+		for (const arg of line.children) {
+			if (
+				arg.type !== 'mcfunction:macro/argument'
+				|| !arg.value
+				|| docByName.has(arg.value)
+				|| !/^[a-zA-Z0-9_]+$/.test(arg.value) || text[arg.range.end - 1] !== ')'
+			) {
+				continue
+			}
+			const value: mcdoc.LiteralType = {
+				kind: 'literal',
+				value: { kind: 'string', value: arg.value },
+			}
+			if (!dynamicKeys.some(key => mcdoc.runtime.checker.isAssignable(value, key, ctx))) {
+				ctx.err.report(
+					localize('mcfunction.checker.undeclared-macro-argument', localeQuote(arg.value)),
+					arg,
+					core.ErrorSeverity.Warning,
+				)
+			}
+		}
+	}
 }
 
 export const command: core.Checker<mcf.CommandNode> = (node, ctx) => {
@@ -57,7 +125,14 @@ const rootCommand = (
 ) => {
 	for (let i = 0; i < nodes.length; i += 1) {
 		const node = nodes[i].children[0]
-		if (BlockNode.is(node)) {
+		if (core.ResourceLocationNode.is(node) && node.options.category === 'function') {
+			const previous = nodes[i - 1]?.children[0]
+			// avoid targeting /schedule clear, although it is not possible
+			// to schedule a macro function
+			if (LiteralCommandChildNode.is(previous) && previous.value === 'function') {
+				checkFunctionCall(node, nodes[i + 1]?.children[0], ctx)
+			}
+		} else if (BlockNode.is(node)) {
 			block(node, ctx)
 		} else if (EntityNode.is(node)) {
 			entity(node, ctx)
@@ -85,6 +160,44 @@ const rootCommand = (
 }
 
 // #region Checkers for argument nodes
+function getMacroType(node: core.ResourceLocationNode, ctx: core.CheckerContext) {
+	if (node.isTag) {
+		return undefined
+	}
+	const symbol = ctx.symbols.resolveAlias(node.symbol, ctx.doc.uri)
+	const id = symbol?.identifier ?? core.ResourceLocationNode.toString(node, 'full')
+	return getDeclaredMacroType(id, ctx)
+		?? inferMacroType(ctx.symbols.resolve(symbol, ctx.doc.uri)?.symbol, ctx)
+}
+
+function checkFunctionCall(
+	node: core.ResourceLocationNode,
+	next: core.AstNode | undefined,
+	ctx: core.CheckerContext,
+) {
+	if (
+		(next && NbtNode.is(next) && next.properties?.dispatcher === 'minecraft:function_parameters')
+		|| (LiteralCommandChildNode.is(next) && next.value === 'with')
+	) {
+		return
+	}
+	const type = getMacroType(node, ctx)
+	if (!type) {
+		return
+	}
+	const keys = mcdoc.runtime.getRootKeys(type, node, macroTypeContext(ctx))
+	if (keys && (keys.docByName.size || keys.dynamicKeys.length)) {
+		ctx.err.report(
+			localize(
+				'mcfunction.checker.missing-macro-arguments',
+				core.ResourceLocationNode.toString(node),
+			),
+			node,
+			core.ErrorSeverity.Error,
+		)
+	}
+}
+
 const block: core.SyncChecker<BlockNode> = (node, ctx) => {
 	if (!node.nbt) {
 		return
@@ -180,6 +293,12 @@ const nbtResource: core.SyncChecker<NbtResourceNode> = (node, ctx) => {
 	nbt.checker.typeDefinition(type)(node.children[0], ctx)
 }
 
+function macroTypeContext(ctx: core.CheckerContext): core.CheckerContext {
+	return ctx.config.env.enableMcdocCaching
+		? { ...ctx, config: { ...ctx.config, env: { ...ctx.config.env, enableMcdocCaching: false } } }
+		: ctx
+}
+
 function nbtChecker(
 	dispatchedBy?: core.AstNode,
 	indexedBy?: core.AstNode,
@@ -202,6 +321,17 @@ function nbtChecker(
 			return
 		}
 		switch (node.properties.dispatcher) {
+			case 'minecraft:function_parameters': {
+				const type = nbt.NbtCompoundNode.is(tag) && core.ResourceLocationNode.is(dispatchedBy)
+					&& getMacroType(dispatchedBy, ctx)
+				if (type) {
+					nbt.checker.typeDefinition(type, {
+						isPredicate: node.properties.isPredicate,
+						isMerge: node.properties.isMerge,
+					})(tag, macroTypeContext(ctx))
+				}
+				break
+			}
 			case 'minecraft:entity':
 				if (nbt.NbtCompoundNode.is(tag)) {
 					const types =
@@ -228,37 +358,25 @@ function nbtChecker(
 						? core.ResourceLocationNode.toString(dispatchedBy)
 						: undefined
 					nbt.checker.index('minecraft:storage', storage, {
+						allowUnknownKeys: ctx.isDependency,
 						isPredicate: node.properties.isPredicate,
 						isMerge: node.properties.isMerge,
 					})(tag, ctx)
-				}
-				break
-			case 'minecraft:macro_function':
-				if (
-					nbt.NbtCompoundNode.is(tag)
-					&& core.ResourceLocationNode.is(dispatchedBy)
-					&& !dispatchedBy.isTag
-				) {
-					const functionId = core.ResourceLocationNode.toString(dispatchedBy, 'full')
-					const functionSymbol = ctx.symbols.query(ctx.doc, 'function', functionId).symbol
-					const typeDef = getMacroFunctionTypeDef(functionSymbol)
-					if (typeDef) {
-						nbt.checker.typeDefinition(typeDef, {
-							isPredicate: node.properties.isPredicate,
-							isMerge: node.properties.isMerge,
-						})(tag, ctx)
-					}
 				}
 				break
 		}
 	}
 }
 
-function getMacroFunctionTypeDef(
+function inferMacroType(
 	functionSymbol: core.Symbol | undefined,
+	ctx: core.CheckerContext,
 ): mcdoc.McdocType | undefined {
 	const macroArguments = Object.values(functionSymbol?.members ?? {})
-		.filter((symbol) => symbol.subcategory === 'macro')
+		.filter(symbol =>
+			symbol.subcategory === 'macro'
+			&& ctx.symbols.resolve(symbol, ctx.doc.uri)?.definition?.length
+		)
 	if (macroArguments.length === 0) {
 		return undefined
 	}
@@ -322,7 +440,9 @@ export function nbtPathChecker(dispatchedBy?: core.AstNode): core.SyncChecker<Nb
 				const storage = core.ResourceLocationNode.is(dispatchedBy)
 					? core.ResourceLocationNode.toString(dispatchedBy)
 					: undefined
-				nbt.checker.path('minecraft:storage', storage)(path, ctx)
+				nbt.checker.path('minecraft:storage', storage, {
+					allowUnknownKeys: ctx.isDependency,
+				})(path, ctx)
 				break
 		}
 	}
@@ -403,4 +523,5 @@ export function register(meta: core.MetaRegistry) {
 	meta.registerChecker<ItemStackNode>('mcfunction:item_stack', itemStack)
 	meta.registerChecker<ItemPredicateNode>('mcfunction:item_predicate', itemPredicate)
 	meta.registerChecker<ParticleNode>('mcfunction:particle', particle)
+	meta.registerChecker('impdoc:callby_arguments', core.checker.noop)
 }

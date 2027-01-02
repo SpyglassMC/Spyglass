@@ -102,7 +102,7 @@ There's no support for multiple config files or inheriting/overriding config fil
 
 		"undeclaredSymbol": [
 			{
-				"then": { "declare": "block" }
+				"then": { "suggest": "file" }
 			}
 		]
 	},

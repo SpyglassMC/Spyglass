@@ -1,3 +1,4 @@
+import { SymbolUtil } from '@spyglassmc/core'
 import type * as core from '@spyglassmc/core'
 import { TypeDefSymbolData } from '../../binder/index.js'
 import type {
@@ -10,7 +11,7 @@ import type {
 	StructTypePairField,
 } from '../../type/index.js'
 import { handleAttributes, shouldKeepAccordingToAttributeFilters } from '../attribute/index.js'
-import type { SimplifiedMcdocType } from '../checker/index.js'
+import { McdocCheckerContext, type SimplifiedMcdocType, simplify } from '../checker/index.js'
 
 export type SimpleCompletionField = { key: string; field: core.DeepReadonly<StructTypePairField> }
 
@@ -101,11 +102,12 @@ export function getValues(
 			if (!typeDef.path) {
 				return []
 			}
-			const symbol = ctx.symbols.query(ctx.doc, 'mcdoc', typeDef.path)
-			const def = symbol.getData(TypeDefSymbolData.is)?.typeDef
-			if (!def) {
+			const query = ctx.symbols.query(ctx.doc, 'mcdoc', typeDef.path)
+			const data = SymbolUtil.getCanonicalData(query.symbol)
+			if (!TypeDefSymbolData.is(data)) {
 				return []
 			}
+			const def = data.typeDef
 			if (typeDef.attributes?.length) {
 				return getValues({
 					...def,
@@ -156,6 +158,7 @@ function getStringCompletions(
 				kind: 'string',
 				labelSuffix: item.labelSuffix,
 				detail: item.detail,
+				documentation: item.documentation,
 				completionKind: item.kind,
 				insertText: item.insertText,
 				sortText: item.sortText,
@@ -183,10 +186,37 @@ function getNumericCompletions(
 			kind: typeDef.kind,
 			labelSuffix: item.labelSuffix,
 			detail: item.detail,
+			documentation: item.documentation,
 			completionKind: item.kind,
 			insertText: item.insertText,
 			sortText: item.sortText,
 		})))
 	})
 	return ans
+}
+
+/** Resolves enumerable root field names and key types. */
+export function getRootKeys(
+	type: McdocType,
+	node: core.AstNode,
+	ctx: core.CheckerContext,
+) {
+	const { typeDef } = simplify(type, {
+		ctx: McdocCheckerContext.create(ctx, {}),
+		node: {
+			entryNode: { parent: undefined, runtimeKey: undefined },
+			node: { originalNode: node, inferredType: { kind: 'struct', fields: [] } },
+		},
+	})
+	const variants = typeDef.kind === 'union' ? typeDef.members : [typeDef]
+	const structs = variants.filter(member => member.kind === 'struct')
+	if (!structs.length) {
+		return undefined
+	}
+	const fields = getFields(typeDef, { ...ctx, offset: node.range.start })
+	const docByName = new Map(fields.map(({ key, field }) => [key, field.desc]))
+	const dynamicKeys = structs.flatMap(struct =>
+		struct.fields.map(field => field.key).filter(key => key.kind !== 'literal')
+	)
+	return { docByName, dynamicKeys }
 }

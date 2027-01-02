@@ -146,7 +146,7 @@ export interface NbtParserOptions extends Record<string, unknown> {
 		| 'minecraft:block'
 		| 'minecraft:entity'
 		| 'minecraft:storage'
-		| 'minecraft:macro_function'
+		| 'minecraft:function_parameters'
 	/**
 	 * The name of a vec3, an entity, an entity resource location, or a
 	 * storage resource location argument.

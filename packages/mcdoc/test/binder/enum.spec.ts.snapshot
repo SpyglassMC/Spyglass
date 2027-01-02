@@ -3,74 +3,176 @@ exports[`mcdoc binder > mcdoc:enum > Bind 'enum () Foo { A = 1, B = 1.2, C = 1.2
   "symbols": {
     "mcdoc": {
       "test::Foo": {
-        "data": {
-          "typeDef": {
-            "kind": "enum",
-            "values": [
-              {
-                "identifier": "A",
-                "value": 1
-              },
-              {
-                "identifier": "B",
-                "value": 1.2
-              },
-              {
-                "identifier": "C",
-                "value": 1.2
-              },
-              {
-                "identifier": "D",
-                "value": 4
-              },
-              {
-                "identifier": "E",
-                "value": "Hello"
-              }
-            ]
-          }
-        },
-        "subcategory": "enum",
-        "definition": [
+        "contributions": [
           {
-            "uri": ""
+            "identifier": "[1,\\"\\",null]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
+              }
+            ],
+            "origin": {
+              "uri": ""
+            },
+            "data": {
+              "typeDef": {
+                "kind": "enum",
+                "values": [
+                  {
+                    "identifier": "A",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "B",
+                    "value": 1.2
+                  },
+                  {
+                    "identifier": "C",
+                    "value": 1.2
+                  },
+                  {
+                    "identifier": "D",
+                    "value": 4
+                  },
+                  {
+                    "identifier": "E",
+                    "value": "Hello"
+                  }
+                ]
+              }
+            }
           }
         ],
+        "usages": {
+          "definition": [
+            {
+              "uri": "",
+              "contributionId": "[1,\\"\\",null]"
+            }
+          ]
+        },
+        "subcategory": "enum",
         "members": {
           "A": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "B": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "C": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "D": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "E": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           }
         }
       }
@@ -85,97 +187,233 @@ exports[`mcdoc binder > mcdoc:enum > Bind 'enum (byte) Foo { A = 1, B = 4b, C = 
   "symbols": {
     "mcdoc": {
       "test::Foo": {
-        "data": {
-          "typeDef": {
-            "kind": "enum",
-            "enumKind": "byte",
-            "values": [
-              {
-                "identifier": "A",
-                "value": 1
-              },
-              {
-                "identifier": "B",
-                "value": 4
-              },
-              {
-                "identifier": "C",
-                "value": 5
-              },
-              {
-                "identifier": "D",
-                "value": 1
-              },
-              {
-                "identifier": "E",
-                "value": 1
-              },
-              {
-                "identifier": "F",
-                "value": 4
-              },
-              {
-                "identifier": "G",
-                "value": null
-              }
-            ]
-          }
-        },
-        "subcategory": "enum",
-        "definition": [
+        "contributions": [
           {
-            "uri": ""
+            "identifier": "[1,\\"\\",null]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
+              }
+            ],
+            "origin": {
+              "uri": ""
+            },
+            "data": {
+              "typeDef": {
+                "kind": "enum",
+                "enumKind": "byte",
+                "values": [
+                  {
+                    "identifier": "A",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "B",
+                    "value": 4
+                  },
+                  {
+                    "identifier": "C",
+                    "value": 5
+                  },
+                  {
+                    "identifier": "D",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "E",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "F",
+                    "value": 4
+                  },
+                  {
+                    "identifier": "G",
+                    "value": null
+                  }
+                ]
+              }
+            }
           }
         ],
+        "usages": {
+          "definition": [
+            {
+              "uri": "",
+              "contributionId": "[1,\\"\\",null]"
+            }
+          ]
+        },
+        "subcategory": "enum",
         "members": {
           "A": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "B": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "C": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "D": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "E": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "F": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "G": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           }
         }
       }
@@ -231,97 +469,233 @@ exports[`mcdoc binder > mcdoc:enum > Bind 'enum (double) Foo { A = 1, B = 4d, C 
   "symbols": {
     "mcdoc": {
       "test::Foo": {
-        "data": {
-          "typeDef": {
-            "kind": "enum",
-            "enumKind": "double",
-            "values": [
-              {
-                "identifier": "A",
-                "value": 1
-              },
-              {
-                "identifier": "B",
-                "value": 4
-              },
-              {
-                "identifier": "C",
-                "value": 5
-              },
-              {
-                "identifier": "D",
-                "value": 1.2
-              },
-              {
-                "identifier": "E",
-                "value": 1.2
-              },
-              {
-                "identifier": "F",
-                "value": 4
-              },
-              {
-                "identifier": "G",
-                "value": null
-              }
-            ]
-          }
-        },
-        "subcategory": "enum",
-        "definition": [
+        "contributions": [
           {
-            "uri": ""
+            "identifier": "[1,\\"\\",null]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
+              }
+            ],
+            "origin": {
+              "uri": ""
+            },
+            "data": {
+              "typeDef": {
+                "kind": "enum",
+                "enumKind": "double",
+                "values": [
+                  {
+                    "identifier": "A",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "B",
+                    "value": 4
+                  },
+                  {
+                    "identifier": "C",
+                    "value": 5
+                  },
+                  {
+                    "identifier": "D",
+                    "value": 1.2
+                  },
+                  {
+                    "identifier": "E",
+                    "value": 1.2
+                  },
+                  {
+                    "identifier": "F",
+                    "value": 4
+                  },
+                  {
+                    "identifier": "G",
+                    "value": null
+                  }
+                ]
+              }
+            }
           }
         ],
+        "usages": {
+          "definition": [
+            {
+              "uri": "",
+              "contributionId": "[1,\\"\\",null]"
+            }
+          ]
+        },
+        "subcategory": "enum",
         "members": {
           "A": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "B": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "C": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "D": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "E": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "F": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "G": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           }
         }
       }
@@ -369,97 +743,233 @@ exports[`mcdoc binder > mcdoc:enum > Bind 'enum (float) Foo { A = 1, B = 4f, C =
   "symbols": {
     "mcdoc": {
       "test::Foo": {
-        "data": {
-          "typeDef": {
-            "kind": "enum",
-            "enumKind": "float",
-            "values": [
-              {
-                "identifier": "A",
-                "value": 1
-              },
-              {
-                "identifier": "B",
-                "value": 4
-              },
-              {
-                "identifier": "C",
-                "value": 5
-              },
-              {
-                "identifier": "D",
-                "value": 1.2
-              },
-              {
-                "identifier": "E",
-                "value": 1.2
-              },
-              {
-                "identifier": "F",
-                "value": 4
-              },
-              {
-                "identifier": "G",
-                "value": null
-              }
-            ]
-          }
-        },
-        "subcategory": "enum",
-        "definition": [
+        "contributions": [
           {
-            "uri": ""
+            "identifier": "[1,\\"\\",null]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
+              }
+            ],
+            "origin": {
+              "uri": ""
+            },
+            "data": {
+              "typeDef": {
+                "kind": "enum",
+                "enumKind": "float",
+                "values": [
+                  {
+                    "identifier": "A",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "B",
+                    "value": 4
+                  },
+                  {
+                    "identifier": "C",
+                    "value": 5
+                  },
+                  {
+                    "identifier": "D",
+                    "value": 1.2
+                  },
+                  {
+                    "identifier": "E",
+                    "value": 1.2
+                  },
+                  {
+                    "identifier": "F",
+                    "value": 4
+                  },
+                  {
+                    "identifier": "G",
+                    "value": null
+                  }
+                ]
+              }
+            }
           }
         ],
+        "usages": {
+          "definition": [
+            {
+              "uri": "",
+              "contributionId": "[1,\\"\\",null]"
+            }
+          ]
+        },
+        "subcategory": "enum",
         "members": {
           "A": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "B": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "C": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "D": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "E": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "F": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "G": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           }
         }
       }
@@ -507,75 +1017,177 @@ exports[`mcdoc binder > mcdoc:enum > Bind 'enum (int) Foo { A = 1, B = 1.2, C = 
   "symbols": {
     "mcdoc": {
       "test::Foo": {
-        "data": {
-          "typeDef": {
-            "kind": "enum",
-            "enumKind": "int",
-            "values": [
-              {
-                "identifier": "A",
-                "value": 1
-              },
-              {
-                "identifier": "B",
-                "value": 1
-              },
-              {
-                "identifier": "C",
-                "value": 1
-              },
-              {
-                "identifier": "D",
-                "value": 4
-              },
-              {
-                "identifier": "E",
-                "value": null
-              }
-            ]
-          }
-        },
-        "subcategory": "enum",
-        "definition": [
+        "contributions": [
           {
-            "uri": ""
+            "identifier": "[1,\\"\\",null]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
+              }
+            ],
+            "origin": {
+              "uri": ""
+            },
+            "data": {
+              "typeDef": {
+                "kind": "enum",
+                "enumKind": "int",
+                "values": [
+                  {
+                    "identifier": "A",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "B",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "C",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "D",
+                    "value": 4
+                  },
+                  {
+                    "identifier": "E",
+                    "value": null
+                  }
+                ]
+              }
+            }
           }
         ],
+        "usages": {
+          "definition": [
+            {
+              "uri": "",
+              "contributionId": "[1,\\"\\",null]"
+            }
+          ]
+        },
+        "subcategory": "enum",
         "members": {
           "A": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "B": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "C": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "D": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "E": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           }
         }
       }
@@ -623,97 +1235,233 @@ exports[`mcdoc binder > mcdoc:enum > Bind 'enum (long) Foo { A = 1, B = 4l, C = 
   "symbols": {
     "mcdoc": {
       "test::Foo": {
-        "data": {
-          "typeDef": {
-            "kind": "enum",
-            "enumKind": "long",
-            "values": [
-              {
-                "identifier": "A",
-                "value": 1
-              },
-              {
-                "identifier": "B",
-                "value": 4
-              },
-              {
-                "identifier": "C",
-                "value": 5
-              },
-              {
-                "identifier": "D",
-                "value": 1
-              },
-              {
-                "identifier": "E",
-                "value": 1
-              },
-              {
-                "identifier": "F",
-                "value": 4
-              },
-              {
-                "identifier": "G",
-                "value": 0
-              }
-            ]
-          }
-        },
-        "subcategory": "enum",
-        "definition": [
+        "contributions": [
           {
-            "uri": ""
+            "identifier": "[1,\\"\\",null]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
+              }
+            ],
+            "origin": {
+              "uri": ""
+            },
+            "data": {
+              "typeDef": {
+                "kind": "enum",
+                "enumKind": "long",
+                "values": [
+                  {
+                    "identifier": "A",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "B",
+                    "value": 4
+                  },
+                  {
+                    "identifier": "C",
+                    "value": 5
+                  },
+                  {
+                    "identifier": "D",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "E",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "F",
+                    "value": 4
+                  },
+                  {
+                    "identifier": "G",
+                    "value": 0
+                  }
+                ]
+              }
+            }
           }
         ],
+        "usages": {
+          "definition": [
+            {
+              "uri": "",
+              "contributionId": "[1,\\"\\",null]"
+            }
+          ]
+        },
+        "subcategory": "enum",
         "members": {
           "A": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "B": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "C": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "D": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "E": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "F": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "G": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           }
         }
       }
@@ -769,97 +1517,233 @@ exports[`mcdoc binder > mcdoc:enum > Bind 'enum (short) Foo { A = 1, B = 4s, C =
   "symbols": {
     "mcdoc": {
       "test::Foo": {
-        "data": {
-          "typeDef": {
-            "kind": "enum",
-            "enumKind": "short",
-            "values": [
-              {
-                "identifier": "A",
-                "value": 1
-              },
-              {
-                "identifier": "B",
-                "value": 4
-              },
-              {
-                "identifier": "C",
-                "value": 5
-              },
-              {
-                "identifier": "D",
-                "value": 1
-              },
-              {
-                "identifier": "E",
-                "value": 1
-              },
-              {
-                "identifier": "F",
-                "value": 4
-              },
-              {
-                "identifier": "G",
-                "value": null
-              }
-            ]
-          }
-        },
-        "subcategory": "enum",
-        "definition": [
+        "contributions": [
           {
-            "uri": ""
+            "identifier": "[1,\\"\\",null]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
+              }
+            ],
+            "origin": {
+              "uri": ""
+            },
+            "data": {
+              "typeDef": {
+                "kind": "enum",
+                "enumKind": "short",
+                "values": [
+                  {
+                    "identifier": "A",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "B",
+                    "value": 4
+                  },
+                  {
+                    "identifier": "C",
+                    "value": 5
+                  },
+                  {
+                    "identifier": "D",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "E",
+                    "value": 1
+                  },
+                  {
+                    "identifier": "F",
+                    "value": 4
+                  },
+                  {
+                    "identifier": "G",
+                    "value": null
+                  }
+                ]
+              }
+            }
           }
         ],
+        "usages": {
+          "definition": [
+            {
+              "uri": "",
+              "contributionId": "[1,\\"\\",null]"
+            }
+          ]
+        },
+        "subcategory": "enum",
         "members": {
           "A": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "B": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "C": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "D": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "E": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "F": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "G": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           }
         }
       }
@@ -915,53 +1799,121 @@ exports[`mcdoc binder > mcdoc:enum > Bind 'enum (string) Foo { A = 1, B = 1.2, C
   "symbols": {
     "mcdoc": {
       "test::Foo": {
-        "data": {
-          "typeDef": {
-            "kind": "enum",
-            "enumKind": "string",
-            "values": [
-              {
-                "identifier": "A",
-                "value": "1"
-              },
-              {
-                "identifier": "B",
-                "value": "1.2"
-              },
-              {
-                "identifier": "C",
-                "value": "Hello"
-              }
-            ]
-          }
-        },
-        "subcategory": "enum",
-        "definition": [
+        "contributions": [
           {
-            "uri": ""
+            "identifier": "[1,\\"\\",null]",
+            "source": 1,
+            "access": [
+              {
+                "visibility": 3
+              }
+            ],
+            "origin": {
+              "uri": ""
+            },
+            "data": {
+              "typeDef": {
+                "kind": "enum",
+                "enumKind": "string",
+                "values": [
+                  {
+                    "identifier": "A",
+                    "value": "1"
+                  },
+                  {
+                    "identifier": "B",
+                    "value": "1.2"
+                  },
+                  {
+                    "identifier": "C",
+                    "value": "Hello"
+                  }
+                ]
+              }
+            }
           }
         ],
+        "usages": {
+          "definition": [
+            {
+              "uri": "",
+              "contributionId": "[1,\\"\\",null]"
+            }
+          ]
+        },
+        "subcategory": "enum",
         "members": {
           "A": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "B": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           },
           "C": {
-            "definition": [
+            "contributions": [
               {
-                "uri": ""
+                "identifier": "[1,\\"\\",null]",
+                "source": 1,
+                "access": [
+                  {
+                    "visibility": 3
+                  }
+                ],
+                "origin": {
+                  "uri": ""
+                }
               }
-            ]
+            ],
+            "usages": {
+              "definition": [
+                {
+                  "uri": "",
+                  "contributionId": "[1,\\"\\",null]"
+                }
+              ]
+            }
           }
         }
       }

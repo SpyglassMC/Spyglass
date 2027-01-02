@@ -2,7 +2,7 @@ import binarySearch from 'binary-search'
 import type { DeepReadonly } from '../common/index.js'
 import type { Color, FormattableColor } from '../processor/index.js'
 import { Range } from '../source/index.js'
-import type { Symbol, SymbolTable } from '../symbol/index.js'
+import type { LocalSymbolTable, Symbol } from '../symbol/index.js'
 
 export interface AstNode {
 	type: string
@@ -12,7 +12,7 @@ export interface AstNode {
 	 */
 	children?: AstNode[]
 	parent?: AstNode
-	locals?: SymbolTable
+	locals?: LocalSymbolTable
 	symbol?: Symbol
 	hover?: string
 	/**
@@ -142,25 +142,6 @@ export namespace AstNode {
 			head = findChild(head, needle, endInclusive)
 		}
 		return head
-	}
-
-	export function* getLocalsToRoot(node: AstNode): Generator<SymbolTable> {
-		let head: AstNode | undefined = node
-		while (head) {
-			if (head.locals) {
-				yield head.locals
-			}
-			head = node.parent
-		}
-	}
-
-	export function* getLocalsToLeaves(node: AstNode): Generator<SymbolTable> {
-		if (node.locals) {
-			yield node.locals
-		}
-		for (const child of node.children ?? []) {
-			yield* getLocalsToLeaves(child)
-		}
 	}
 }
 

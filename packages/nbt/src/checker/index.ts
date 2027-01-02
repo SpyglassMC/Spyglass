@@ -65,6 +65,7 @@ export function register(meta: core.MetaRegistry) {
 export interface Options {
 	isPredicate?: boolean
 	isMerge?: boolean
+	allowUnknownKeys?: boolean
 }
 
 /**
@@ -156,6 +157,9 @@ export function typeDefinition(
 					return []
 				},
 				reportError: (error) => {
+					if (options.allowUnknownKeys && error.kind === 'unknown_key') {
+						return
+					}
 					if (options.isPredicate && error.kind === 'invalid_collection_length') {
 						return
 					}
@@ -411,6 +415,7 @@ function createPathRuntimeNode(
 export function path(
 	registry: core.FullResourceLocation,
 	id: core.FullResourceLocation | readonly core.FullResourceLocation[] | undefined,
+	options: Pick<Options, 'allowUnknownKeys'> = {},
 ): core.SyncChecker<NbtPathNode> {
 	return (path, ctx) => {
 		const root = pathToTree(path, ctx)
@@ -437,6 +442,9 @@ export function path(
 					return undefined
 				},
 				reportError: error => {
+					if (options.allowUnknownKeys && error.kind === 'unknown_key') {
+						return
+					}
 					if (error.kind !== 'invalid_collection_length') {
 						mcdoc.runtime.checker.getDefaultErrorReporter<NbtPathRuntimeData>(
 							ctx,

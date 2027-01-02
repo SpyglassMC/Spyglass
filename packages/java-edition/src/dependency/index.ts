@@ -93,7 +93,7 @@ export async function getVanillaDatapack(
 	externals: core.Externals,
 	logger: core.Logger,
 	version: string,
-): Promise<core.Dependency> {
+): Promise<core.DependencySource> {
 	return {
 		type: 'tarball-ram',
 		name: 'vanilla-datapack',
@@ -118,7 +118,7 @@ export async function getVanillaResourcepack(
 	externals: core.Externals,
 	logger: core.Logger,
 	version: string,
-): Promise<core.Dependency> {
+): Promise<core.DependencySource> {
 	return {
 		type: 'tarball-ram',
 		name: 'vanilla-assets-tiny',
@@ -141,7 +141,7 @@ export async function getVanillaResourcepack(
 export async function getVanillaMcdoc(
 	externals: core.Externals,
 	logger: core.Logger,
-): Promise<core.Dependency> {
+): Promise<core.DependencySource> {
 	return {
 		type: 'tarball-ram',
 		name: 'vanilla-mcdoc',

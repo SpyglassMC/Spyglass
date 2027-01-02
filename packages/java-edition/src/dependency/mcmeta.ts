@@ -192,7 +192,7 @@ export function symbolRegistrar(
 	function addStatesSymbols(
 		category: 'block' | 'fluid',
 		states: McmetaStates,
-		symbols: core.SymbolUtil,
+		symbols: core.SymbolService,
 	): void {
 		const capitalizedCategory = `${category[0].toUpperCase()}${category.slice(1)}` as Capitalize<
 			typeof category
@@ -211,17 +211,21 @@ export function symbolRegistrar(
 
 					blockQuery.member(`${uri}#${capitalizedCategory}_states`, state, (stateQuery) => {
 						stateQuery.enter({
-							data: { subcategory: 'state' },
+							subcategory: 'state',
+							contribution: {},
 							usage: { type: 'declaration' },
 						}).onEach(values, (value) => {
 							stateQuery.member(value, (valueQuery) => {
 								valueQuery.enter({
-									data: { subcategory: 'state_value' },
+									subcategory: 'state_value',
+									contribution: {},
 									usage: { type: 'declaration' },
 								})
 								if (value === defaultValue) {
 									stateQuery.amend({
-										data: { relations: { default: { category, path: valueQuery.path } } },
+										contribution: {
+											relations: { default: { category, path: valueQuery.path } },
+										},
 									})
 								}
 							})
@@ -234,7 +238,7 @@ export function symbolRegistrar(
 		const stateTypes = { block: summary.blocks, fluid: summary.fluids }
 		for (const [type, states] of Object.entries(stateTypes)) {
 			symbols.query(McmetaSummaryUri, 'mcdoc/dispatcher', `mcdoc:${type}_states`)
-				.enter({ usage: { type: 'declaration' } })
+				.enter({ contribution: {}, usage: { type: 'declaration' } })
 				.onEach(Object.entries(states), ([id, [properties]], query) => {
 					const data: TypeDefSymbolData = {
 						typeDef: {
@@ -255,14 +259,14 @@ export function symbolRegistrar(
 					}
 					query.member(id, (stateQuery) => {
 						stateQuery.enter({
-							data: { data },
+							contribution: { data },
 							usage: { type: 'declaration' },
 						})
 					})
 				})
 
 			symbols.query(McmetaSummaryUri, 'mcdoc/dispatcher', `mcdoc:${type}_state_keys`)
-				.enter({ usage: { type: 'declaration' } })
+				.enter({ contribution: {}, usage: { type: 'declaration' } })
 				.onEach(Object.entries(states), ([id, [properties]], query) => {
 					const data: TypeDefSymbolData = {
 						typeDef: {
@@ -275,7 +279,7 @@ export function symbolRegistrar(
 					}
 					query.member(id, (stateQuery) => {
 						stateQuery.enter({
-							data: { data },
+							contribution: { data },
 							usage: { type: 'declaration' },
 						})
 					})
@@ -283,7 +287,7 @@ export function symbolRegistrar(
 		}
 	}
 
-	function addRegistriesSymbols(registries: McmetaRegistries, symbols: core.SymbolUtil) {
+	function addRegistriesSymbols(registries: McmetaRegistries, symbols: core.SymbolService) {
 		type Category = core.FileCategory | core.RegistryCategory
 		function isCategory(str: string): str is Category {
 			return (core.FileCategories.includes(str as any)
@@ -294,22 +298,22 @@ export function symbolRegistrar(
 			if (isCategory(registryId)) {
 				for (const entryId of registry) {
 					symbols.query(McmetaSummaryUri, registryId, core.ResourceLocation.lengthen(entryId))
-						.enter({ usage: { type: 'declaration' } })
+						.enter({ contribution: {}, usage: { type: 'declaration' } })
 				}
 			}
 		}
 	}
 
-	function addBuiltinSymbols(symbols: core.SymbolUtil) {
+	function addBuiltinSymbols(symbols: core.SymbolService) {
 		if (ReleaseVersion.cmp(release, '1.21.2') < 0) {
 			symbols.query(McmetaSummaryUri, 'loot_table', 'minecraft:empty')
-				.enter({ usage: { type: 'declaration' } })
+				.enter({ contribution: {}, usage: { type: 'declaration' } })
 		}
 		symbols.query(McmetaSummaryUri, 'model', 'minecraft:builtin/generated')
-			.enter({ usage: { type: 'declaration' } })
+			.enter({ contribution: {}, usage: { type: 'declaration' } })
 		if (ReleaseVersion.cmp(release, '1.21.4') < 0) {
 			symbols.query(McmetaSummaryUri, 'model', 'minecraft:builtin/entity')
-				.enter({ usage: { type: 'declaration' } })
+				.enter({ contribution: {}, usage: { type: 'declaration' } })
 		}
 	}
 

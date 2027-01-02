@@ -1,10 +1,12 @@
 import type {
 	CheckerContext,
 	Config,
+	ContextBase,
 	FileCategory,
 	MetaRegistry,
 	PercentEncodedPath,
 	PlainPath,
+	ResourceLocation,
 	RootUriString,
 	TaggableResourceLocationCategory,
 	UriBinder,
@@ -32,10 +34,12 @@ interface Resource {
 }
 
 const Resources = new Map<string, Resource[]>()
+let resourceRevision = 0
 
 function resource(path: string, resource: Partial<Resource> & { category: FileCategory }): void
 function resource(path: FileCategory, resource: Partial<Resource>): void
 function resource(path: string, resource: Partial<Resource> = {}) {
+	resourceRevision++
 	const previous = Resources.get(path) ?? []
 	Resources.set(path, [
 		...previous,
@@ -294,7 +298,7 @@ function getCandidateResourcesForRel(rel: PlainPath): ResourceInstance[] {
 	return candidateResources
 }
 
-export function dissectUri(uri: string, ctx: UriBinderContext) {
+export function dissectUri(uri: string, ctx: ContextBase) {
 	const rels = getRels(uri, ctx.roots)
 	const release = ctx.project['loadedVersion'] as ReleaseVersion | undefined
 	if (!release) {
@@ -335,9 +339,10 @@ export const uriBinder: UriBinder = (uris: readonly string[], ctx: UriBinderCont
 	for (const uri of uris) {
 		const parts = dissectUri(uri, ctx)
 		if (parts) {
-			ctx.symbols.query(uri, parts.category, `${parts.namespace}:${parts.identifier}`).enter({
-				usage: { type: 'definition' },
-			})
+			ctx.symbols.query(uri, parts.category, `${parts.namespace}:${parts.identifier}`)
+				.enter({
+					usage: { type: 'definition', fromFile: true },
+				})
 		}
 	}
 }
@@ -437,4 +442,50 @@ export function registerUriBuilders(meta: MetaRegistry) {
 export const jeFileUriPredicate: UriPredicate = (uri, ctx) => {
 	const rels = [...getRels(uri, ctx.roots)]
 	return rels.some((rel) => getCandidateResourcesForRel(rel).length > 0)
+}
+
+const MaxCachedResourceLocations = 512
+
+export function registerResourceLocationResolver(meta: MetaRegistry): void {
+	const locations = new Map<string, ResourceLocation | undefined>()
+	let previousRoots: readonly RootUriString[] | undefined
+	let previousVersion: string | undefined
+	let previousRevision = -1
+	let previousProject: ContextBase['project'] | undefined
+	meta.resolveResourceLocation = (uri, ctx) => {
+		const version = ctx.project['loadedVersion']
+		if (
+			ctx.roots !== previousRoots || version !== previousVersion
+			|| ctx.project !== previousProject || resourceRevision !== previousRevision
+		) {
+			locations.clear()
+			previousRoots = ctx.roots
+			previousVersion = version
+			previousProject = ctx.project
+			previousRevision = resourceRevision
+		}
+		let location = locations.get(uri)
+		if (location || locations.has(uri)) {
+			return location
+		}
+		try {
+			const parts = dissectUri(uri, ctx)
+			if (parts) {
+				location = Object.freeze({
+					namespace: parts.namespace,
+					path: Object.freeze(parts.identifier.split('/')),
+					isTag: parts.category.startsWith('tag/'),
+				})
+			}
+		} catch (error) {
+			if (!(error instanceof URIError)) {
+				throw error
+			}
+		}
+		if (locations.size >= MaxCachedResourceLocations) {
+			locations.delete(locations.keys().next().value!)
+		}
+		locations.set(uri, location)
+		return location
+	}
 }

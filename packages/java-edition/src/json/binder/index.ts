@@ -9,6 +9,7 @@ function bindDeprecated(node: json.JsonObjectNode, ctx: core.BinderContext) {
 				const range = core.Range.translate(pair.value.range, 1, -1)
 				ctx.symbols.query(ctx.doc, 'translation_key', pair.value.value)
 					.enter({
+						contribution: {},
 						usage: { type: 'definition', range, fullRange: pair },
 					})
 			}
@@ -24,7 +25,7 @@ function bindLanguage(node: json.JsonObjectNode, ctx: core.BinderContext) {
 			const range = core.Range.translate(pair.key.range, 1, -1)
 			ctx.symbols.query(ctx.doc, 'translation_key', pair.key.value)
 				.enter({
-					data: { desc: isEnglish ? desc : undefined },
+					contribution: { desc: isEnglish ? desc : undefined },
 					usage: { type: 'definition', range, fullRange: pair },
 				})
 		}

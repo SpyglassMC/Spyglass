@@ -1,18 +1,15 @@
 import type { FsPromisesApi } from '@jsonjoy.com/fs-node-utils'
-import type {
-	ColorToken,
-	Externals,
-	FileNode,
-	LanguageError,
-	Parser,
-	ProjectData,
-	Returnable,
-	RootUriString,
-	UnlinkedSymbolTable,
-} from '@spyglassmc/core'
+import { fail } from 'node:assert/strict'
+import type fsp from 'node:fs/promises'
+import type { TestContext } from 'node:test'
+import type { URL } from 'node:url'
+import { fileURLToPath } from 'node:url'
+import { format } from 'node:util'
+import { TextDocument } from 'vscode-languageserver-textdocument'
 import {
 	AstNode,
 	BinderContext,
+	ContextBase,
 	Failure,
 	file,
 	FileService,
@@ -23,25 +20,30 @@ import {
 	Source,
 	StateProxy,
 	SymbolPath,
+	SymbolStorage,
 	SymbolTable,
-	SymbolUtil,
 	UriBinderContext,
 	VanillaConfig,
-} from '@spyglassmc/core'
-import { getNodeJsExternals, NodeJsExternals } from '@spyglassmc/core/lib/nodejs.js'
-import { fail } from 'node:assert/strict'
-import type fsp from 'node:fs/promises'
-import type { TestContext } from 'node:test'
-import type { URL } from 'node:url'
-import { fileURLToPath } from 'node:url'
-import { format } from 'node:util'
-import { TextDocument } from 'vscode-languageserver-textdocument'
+} from '../lib/index.js'
+import type {
+	ColorToken,
+	Externals,
+	FileNode,
+	GlobalSymbolTable,
+	LanguageError,
+	Parser,
+	ProjectData,
+	Returnable,
+	RootUriString,
+	UnlinkedSymbolTable,
+} from '../lib/index.js'
+import { getNodeJsExternals, NodeJsExternals } from '../lib/nodejs.js'
 
 export function mockProjectData(data: Partial<ProjectData> = {}): ProjectData {
 	const cacheRoot: RootUriString = data.cacheRoot ?? 'file:///cache/'
 	const externals = data.externals ?? NodeJsExternals
 	const logger = data.logger ?? Logger.create()
-	return {
+	const project: ProjectData = {
 		cacheRoot,
 		config: data.config ?? VanillaConfig,
 		ctx: data.ctx ?? {},
@@ -54,8 +56,13 @@ export function mockProjectData(data: Partial<ProjectData> = {}): ProjectData {
 		profilers: data.profilers ?? ProfilerFactory.noop(),
 		projectRoots: data.projectRoots ?? ['file:///'],
 		roots: data.roots ?? [],
-		symbols: data.symbols ?? new SymbolUtil({}),
+		symbolStorage: data.symbolStorage
+			?? new SymbolStorage(
+				undefined,
+				uri => project.meta.resolveResourceLocation?.(uri, ContextBase.create(project)),
+			),
 	}
+	return project
 }
 
 /**
@@ -194,10 +201,10 @@ export interface SimpleProjectState {
 
 export class SimpleProject {
 	readonly #colorTokens: ColorToken[] = []
-	readonly #global: SymbolTable = Object.create(null)
+	readonly #global: GlobalSymbolTable = SymbolTable.create()
 	#nodes: Record<string, FileNode<AstNode>> = Object.create(null)
 
-	readonly #symbols = new SymbolUtil(this.#global)
+	readonly #symbolStorage = new SymbolStorage(this.#global)
 
 	readonly #meta: MetaRegistry
 	readonly #files: readonly { uri: string; content: string }[]
@@ -210,7 +217,7 @@ export class SimpleProject {
 			ensureBindingStarted: async (uri) => this.bindSingleFile(uri),
 			meta: this.#meta,
 			roots: ['file:///'],
-			symbols: this.#symbols,
+			symbolStorage: this.#symbolStorage,
 		})
 	}
 
@@ -349,4 +356,13 @@ export async function assertUriNotExists(nodeFsp: typeof fsp, uri: string) {
 			fail(e as Error)
 		}
 	}
+}
+
+export function mockResourceLocation(uri: string) {
+	const segments = new globalThis.URL(uri).pathname.split('/')
+	const data = segments.indexOf('data')
+	if (data < 0 || segments[data + 2] !== 'function') {
+		return undefined
+	}
+	return { isTag: false, namespace: segments[data + 1], path: segments.slice(data + 3) }
 }

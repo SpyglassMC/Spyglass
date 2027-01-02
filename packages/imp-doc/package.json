@@ -1,0 +1,32 @@
+{
+  "name": "@spyglassmc/imp-doc",
+  "version": "0.1.0-PLACEHOLDER",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "author": "SPGoding",
+  "license": "MIT",
+  "directories": {
+    "test": "test/"
+  },
+  "scripts": {
+    "release": "npm publish",
+    "release:dry": "npm publish --tag latest --dry-run"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SpyglassMC/Spyglass.git"
+  },
+  "homepage": "https://spyglassmc.com",
+  "bugs": {
+    "url": "https://github.com/SpyglassMC/Spyglass/issues"
+  },
+  "dependencies": {
+    "@spyglassmc/core": "*",
+    "@spyglassmc/locales": "*",
+    "@spyglassmc/mcdoc": "*"
+  }
+}
