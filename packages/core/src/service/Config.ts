@@ -108,6 +108,8 @@ export interface EnvConfig {
 		Record<'blocks' | 'commands' | 'fluids' | 'registries', { path: string; replace?: boolean }>
 	>
 	permissionLevel: 1 | 2 | 3 | 4
+	/** Whether commands can modify player NBT on the target server. */
+	allowPlayerNbtWrites: boolean
 	plugins: string[]
 	/**
 	 * Whether to enable the project symbol cache.
@@ -358,6 +360,7 @@ export const VanillaConfig: Config = {
 		},
 		gameVersion: 'Auto',
 		permissionLevel: 2,
+		allowPlayerNbtWrites: false,
 		plugins: [],
 		mcmetaSummaryOverrides: {},
 		enableSymbolCache: false,
