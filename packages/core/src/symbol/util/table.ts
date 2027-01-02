@@ -46,9 +46,10 @@ export function removeUsages(
 	predicate: (entry: SymbolLocationEntry) => boolean,
 	removedUsages?: Map<SymbolLocation, Symbol>,
 	count?: number,
-): SymbolLocation[] {
+): { removed: SymbolLocation[]; onlyReferences: boolean } {
 	const removed: SymbolLocation[] = []
 	const replacements: MutableSymbolUsages = {}
+	let onlyReferences = true
 	for (const type of SymbolUsageTypes) {
 		if (removed.length === count) {
 			break
@@ -98,6 +99,9 @@ export function removeUsages(
 	if (removed.length) {
 		for (const type of SymbolUsageTypes) {
 			const retained = replacements[type]
+			if (retained && type !== 'reference') {
+				onlyReferences = false
+			}
 			if (retained?.length) {
 				symbol.usages[type] = retained
 			} else if (retained) {
@@ -111,7 +115,7 @@ export function removeUsages(
 			}
 		}
 	}
-	return removed
+	return { removed, onlyReferences }
 }
 
 export function mergeMetadata(target: SymbolMetadata, input: SymbolMetadata): void {

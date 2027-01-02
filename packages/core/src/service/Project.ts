@@ -18,10 +18,12 @@ import { traversePreOrder } from '../processor/index.js'
 import type { PosRangeLanguageError } from '../source/index.js'
 import { LanguageError, Range, Source } from '../source/index.js'
 import {
+	type GlobalSymbol,
 	type GlobalSymbolTable,
 	LocalSymbol,
 	SymbolService,
 	SymbolStorage,
+	SymbolUtil,
 } from '../symbol/index.js'
 import { CacheService } from './CacheService.js'
 import type { Config, PartialConfig } from './Config.js'
@@ -228,6 +230,7 @@ export class Project extends EventDispatcher<{
 	#initPromise: Promise<this> | undefined
 	#readyPromise: Promise<this> | undefined
 	#isInitialized = false
+	#analyzingProject = false
 	#isReady = false
 	get isReady(): boolean {
 		return this.#isReady
@@ -362,17 +365,8 @@ export class Project extends EventDispatcher<{
 			CacheAutoSaveInterval,
 		)
 
-		this.on('documentUpdated', ({ doc, node, isView }) => {
-			if (!isView && this.dependencyManager.hasDependencyRoot(doc.uri)) {
-				return
-			}
-			this.emit('documentErrored', {
-				errors: FileNode.getErrors(node).map((e) => LanguageError.withPosRange(e, doc)),
-				uri: doc.uri,
-				version: doc.version,
-				isView,
-			})
-		}).on('documentRemoved', ({ uri }) => {
+		this.on('documentUpdated', event => this.publishDiagnostics(event))
+		this.on('documentRemoved', ({ uri }) => {
 			this.emit('documentErrored', { errors: [], uri })
 		}).on('fileCreated', async ({ uri }) => {
 			if (this.isFromDependency(uri)) {
@@ -382,7 +376,8 @@ export class Project extends EventDispatcher<{
 				this.updateRoots()
 			}
 			this.bindUri(uri, this.symbolStorage)
-			return this.ensureBindingStarted(uri)
+			await this.ensureBindingStarted(uri)
+			this.refreshDiagnostics()
 		}).on('fileModified', async ({ uri }) => {
 			if (this.isFromDependency(uri)) {
 				return
@@ -401,8 +396,10 @@ export class Project extends EventDispatcher<{
 			}
 			this.#symbolUpToDateUris.delete(uri)
 			new SymbolService(this.symbolStorage).clear({ uri })
+			this.refreshDiagnostics()
 			this.tryClearingCache(uri)
 		}).on('ready', () => {
+			this.symbolStorage.changedSymbols = new Set()
 			this.#refreshLocalBindings = false
 			this.#isReady = true
 			// Recheck client managed files after the READY process, as they may have incomplete results and are user-facing.
@@ -484,6 +481,7 @@ export class Project extends EventDispatcher<{
 		}
 
 		this.#isReady = false
+		this.symbolStorage.changedSymbols = undefined
 		const listDependencies = this.dependencyManager.discover()
 		const listProjectFiles = async () => {
 			if (!projectRootsWatcher) {
@@ -801,6 +799,7 @@ export class Project extends EventDispatcher<{
 		} finally {
 			if (this.#documentAnalysis.get(doc.uri) === pending) {
 				this.#documentAnalysis.delete(doc.uri)
+				this.refreshDiagnostics()
 			}
 		}
 	}
@@ -911,12 +910,65 @@ export class Project extends EventDispatcher<{
 			&& this.projectRoots.some(root => fileUtil.isSubUriOf(uri, root))
 	}
 
-	private lint(doc: TextDocument, node: FileNode<AstNode>, symbols: SymbolService): void {
-		if (node.linterErrors) {
+	private publishDiagnostics({ doc, node, isView }: DocumentEvent): void {
+		if (!isView && this.dependencyManager.hasDependencyRoot(doc.uri)) {
 			return
 		}
+		this.emit('documentErrored', {
+			errors: FileNode.getErrors(node).map(e => LanguageError.withPosRange(e, doc)),
+			uri: doc.uri,
+			version: doc.version,
+			isView,
+		})
+	}
 
-		node.linterErrors = []
+	private collectAffectedDocuments(changed: Set<GlobalSymbol>): Set<string> {
+		const uris = new Set<string>()
+		for (const symbol of changed) {
+			if (symbol.members) {
+				for (const member of Object.values(symbol.members)) {
+					changed.add(member)
+				}
+			}
+			for (const { uri } of SymbolUtil.getActiveUsages(symbol).reference ?? []) {
+				if (this.#clientManagedDocAndNodes.has(uri)) {
+					uris.add(uri)
+				}
+			}
+		}
+		return uris
+	}
+
+	private refreshDiagnostics(): void {
+		const changed = this.symbolStorage.changedSymbols
+		if (!changed?.size) {
+			return
+		}
+		if (!this.#clientManagedDocAndNodes.size) {
+			changed.clear()
+			return
+		}
+		if (
+			this.#analyzingProject
+			|| this.#bindingInProgressUris.size
+			|| this.#documentAnalysis.size
+		) {
+			return
+		}
+		const uris = this.collectAffectedDocuments(changed)
+		changed.clear()
+		const symbols = new SymbolService(this.symbolStorage)
+		for (const uri of uris) {
+			const current = this.#clientManagedDocAndNodes.get(uri)
+			if (current?.node.checkerErrors && this.isProjectFile(uri)) {
+				this.lint(current.doc, current.node, symbols)
+				this.publishDiagnostics(current)
+			}
+		}
+	}
+
+	private lint(doc: TextDocument, node: FileNode<AstNode>, symbols: SymbolService): void {
+		const errors: LanguageError[] = []
 		const isDependency = this.isFromDependency(doc.uri)
 		try {
 			// Temporary. make sure 'noAccessToSymbol' rule is always on
@@ -953,8 +1005,9 @@ export class Project extends EventDispatcher<{
 						linter(proxy, ctx)
 					}
 				})
-				;(node.linterErrors as LanguageError[]).push(...ctx.err.dump())
+				errors.push(...ctx.err.dump())
 			}
+			node.linterErrors = errors
 		} catch (e) {
 			this.logger.error(`[Project] [lint] Failed for ${doc.uri} # ${doc.version}`, e)
 		}
@@ -988,6 +1041,7 @@ export class Project extends EventDispatcher<{
 			this.emit('documentUpdated', { doc, node })
 		} finally {
 			this.#bindingInProgressUris.delete(uri)
+			this.refreshDiagnostics()
 		}
 	}
 
@@ -1039,36 +1093,42 @@ export class Project extends EventDispatcher<{
 		const __profiler = this.profilers.get('project#analyzeProject')
 		let done = 0
 		let cancelled = false
-		for (const uri of files) {
-			if (options.signal?.aborted) {
-				cancelled = true
-				this.logger.info(
-					`[Project#analyzeProject] Cancelled after ${done}/${files.length} files`,
-				)
-				break
-			}
-
-			try {
-				if (this.#clientManagedUris.has(uri)) {
-					await this.ensureClientManagedChecked(uri)
-				} else {
-					this.removeCachedTextDocument(uri)
-					const doc = await this.read(uri)
-					if (doc) {
-						const node = this.parse(doc)
-						await this.bindAndCheck(doc, node)
-						this.emit('documentUpdated', { doc, node })
-					}
+		this.#analyzingProject = true
+		try {
+			for (const uri of files) {
+				if (options.signal?.aborted) {
+					cancelled = true
+					this.logger.info(
+						`[Project#analyzeProject] Cancelled after ${done}/${files.length} files`,
+					)
+					break
 				}
-			} catch (e) {
-				this.logger.error(`[Project#analyzeProject] Failed for ${uri}`, e)
-			}
 
-			done += 1
-			options.onProgress?.(done, files.length)
-			if (done % Project.AnalysisYieldInterval === 0) {
-				await new Promise((resolve) => setTimeout(resolve, 0))
+				try {
+					if (this.#clientManagedUris.has(uri)) {
+						await this.ensureClientManagedChecked(uri)
+					} else {
+						this.removeCachedTextDocument(uri)
+						const doc = await this.read(uri)
+						if (doc) {
+							const node = this.parse(doc)
+							await this.bindAndCheck(doc, node)
+							this.emit('documentUpdated', { doc, node })
+						}
+					}
+				} catch (e) {
+					this.logger.error(`[Project#analyzeProject] Failed for ${uri}`, e)
+				}
+
+				done += 1
+				options.onProgress?.(done, files.length)
+				if (done % Project.AnalysisYieldInterval === 0) {
+					await new Promise((resolve) => setTimeout(resolve, 0))
+				}
 			}
+		} finally {
+			this.#analyzingProject = false
+			this.refreshDiagnostics()
 		}
 		__profiler.task('Analyze Files')
 

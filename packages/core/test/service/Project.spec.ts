@@ -12,6 +12,7 @@ import {
 	resourceLocation,
 	SymbolService,
 	SymbolTable,
+	SymbolVisibility,
 	UriStore,
 	VanillaConfig,
 } from '../../lib/index.js'
@@ -79,6 +80,7 @@ const testLanguageInitializer: ProjectInitializer = ({ meta }) => {
 interface SetupResult {
 	errors: Map<string, readonly PosRangeLanguageError[]>
 	project: Project
+	watcher: TestFileWatcher
 }
 
 async function setup(
@@ -106,11 +108,10 @@ async function setup(
 	})
 
 	await project.init()
-	await project.ready({
-		projectRootsWatcher: new TestFileWatcher(externals, [ProjectRoot]),
-	})
+	const watcher = new TestFileWatcher(externals, [ProjectRoot])
+	await project.ready({ projectRootsWatcher: watcher })
 
-	return { errors, project }
+	return { errors, project, watcher }
 }
 
 describe('Project', () => {
@@ -352,6 +353,88 @@ describe('Project', () => {
 		} finally {
 			await project.close()
 		}
+	})
+	describe('cross-file diagnostics', () => {
+		const reader = ProjectRoot + 'reader.spyglasstest'
+		const writer = ProjectRoot + 'writer.def'
+		const references: ProjectInitializer = ({ meta }) => {
+			meta.registerLanguage('spyglasstest', {
+				extensions: ['.spyglasstest'],
+				parser: resourceLocation({ category: 'function', usageType: 'reference' }),
+			})
+			meta.registerUriBinder((uris, ctx) => {
+				if (uris.includes(writer)) {
+					ctx.symbols.query(writer, 'function', 'demo:target').enter({
+						usage: { type: 'definition', fromFile: true },
+					})
+				}
+			})
+			meta.registerLanguage('def', {
+				extensions: ['.def'],
+				parser: literal('public', 'private'),
+			})
+		}
+
+		it('tracks file creation and deletion', { timeout: 5000 }, async t => {
+			const { project, errors, watcher } = await setup({
+				'/root/reader.spyglasstest': 'demo:target',
+			}, [references])
+			t.after(() => project.close())
+			await project.onDidOpen(reader, 'spyglasstest', 0, 'demo:target')
+			await project.ensureClientManagedChecked(reader)
+			assert.match(errors.get(reader)![0].message, /undeclaredSymbol/)
+			await project.resetCache()
+			await project.ensureClientManagedChecked(reader)
+			assert.match(errors.get(reader)![0].message, /undeclaredSymbol/)
+
+			const nextDiagnostics = () =>
+				new Promise<void>(resolve => {
+					project.on('documentErrored', ({ uri }) => {
+						if (uri === reader) {
+							resolve()
+						}
+					})
+				})
+			await fileUtil.writeFile(project.externals, writer, 'public')
+			const created = nextDiagnostics()
+			watcher.emit('add', writer)
+			await created
+			assert.deepEqual(errors.get(reader), [])
+
+			await fileUtil.unlink(project.externals, writer)
+			const deleted = nextDiagnostics()
+			watcher.emit('unlink', writer)
+			await deleted
+			assert.match(errors.get(reader)![0].message, /undeclaredSymbol/)
+		})
+
+		it('updates access diagnostics when a file stays declared', async t => {
+			const { project, errors } = await setup({ '/root/writer.def': 'public' }, [
+				references,
+				({ meta }) => {
+					meta.registerBinder<LiteralNode>('literal', (node, ctx) => {
+						ctx.symbols.query(ctx.doc, 'function', 'demo:target').declare({
+							node,
+							access: node.value === 'private'
+								? [{
+									visibility: SymbolVisibility.Private,
+									visibleWithin: [{ uri: writer }],
+								}]
+								: [{ visibility: SymbolVisibility.Public }],
+						})
+					})
+				},
+			])
+			t.after(() => project.close())
+			await project.onDidOpen(writer, 'def', 0, 'public')
+			await project.onDidOpen(reader, 'spyglasstest', 0, 'demo:target')
+			await project.ensureClientManagedChecked(reader)
+			assert.deepEqual(errors.get(reader), [])
+			await project.onDidChange(writer, [{ text: 'private' }], 1)
+			assert.match(errors.get(reader)![0].message, /noAccessToSymbol/)
+			await project.onDidChange(writer, [{ text: 'public' }], 2)
+			assert.deepEqual(errors.get(reader), [])
+		})
 	})
 	describe('analyzeProject()', () => {
 		it('Should check all files and emit their errors', async () => {

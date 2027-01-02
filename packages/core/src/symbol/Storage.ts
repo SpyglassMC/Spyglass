@@ -93,6 +93,7 @@ export class SymbolStorage {
 	#sharedOwner?: SymbolStorage
 	readonly #trimCandidates = new Set<string>()
 	readonly #usagesByContributor = new Map<string | undefined, UriSymbolCache>()
+	changedSymbols?: Set<GlobalSymbol>
 
 	constructor(
 		readonly global: GlobalSymbolTable = SymbolTable.create(),
@@ -180,6 +181,7 @@ export class SymbolStorage {
 				this.indexContribution(symbol, next)
 			}
 			this.#invalidate(symbol)
+			this.changedSymbols?.add(symbol)
 		}
 		if (location) {
 			if (prepared) {
@@ -196,6 +198,9 @@ export class SymbolStorage {
 	#append(symbol: MutableGlobalSymbol, type: SymbolUsageType, location: SymbolLocation): void {
 		appendUsage(symbol.usages, type, location)
 		this.indexLocation(symbol, location)
+		if (type !== 'reference') {
+			this.changedSymbols?.add(symbol)
+		}
 		if (resolutionCache.get(symbol)?.needsFallbackCheck(type, location)) {
 			resolutionCache.delete(symbol)
 		}
@@ -257,9 +262,17 @@ export class SymbolStorage {
 		removedUsages?: Map<SymbolLocation, Symbol>,
 		count?: number,
 	): void {
-		const removedLocations = removeUsages(symbol, predicate, removedUsages, count)
+		const { removed: removedLocations, onlyReferences } = removeUsages(
+			symbol,
+			predicate,
+			removedUsages,
+			count,
+		)
 		if (!removedLocations.length) {
 			return
+		}
+		if (!onlyReferences) {
+			this.changedSymbols?.add(symbol)
 		}
 		const removed = removeLinked ? new Set<string>() : undefined
 		for (const location of removedLocations) {
@@ -364,6 +377,7 @@ export class SymbolStorage {
 			return
 		}
 		symbol.contributions = retained
+		this.changedSymbols?.add(symbol)
 		for (const c of removed) {
 			if (c.importedFrom === undefined) {
 				this.#unindexContribution(symbol, c.origin.uri)
@@ -479,6 +493,9 @@ export class SymbolStorage {
 					this.#removeImportedName(symbol, snapshot.checksum)
 				}
 				symbol.contributions.push(...cloneMetadata(entry.contributions))
+				if (entry.contributions.length) {
+					this.changedSymbols?.add(symbol)
+				}
 				this.#invalidate(symbol)
 				for (const type of SymbolUsageTypes) {
 					for (const stored of entry.usages[type] ?? []) {
